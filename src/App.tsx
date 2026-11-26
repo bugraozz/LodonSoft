@@ -7,11 +7,8 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { ProcessSection } from './components/ProcessSection';
 import { BookingQuoteSection } from './components/BookingQuoteSection';
-import { ProjectTrackerSection } from './components/ProjectTrackerSection';
 import { AdminDashboard } from './components/AdminDashboard';
-import { PaymentModal } from './components/PaymentModal';
 import { InvoiceModal } from './components/InvoiceModal';
-import { ChatDrawer } from './components/ChatDrawer';
 import { ClientSurveyModal } from './components/ClientSurveyModal';
 import { LegalModal } from './components/LegalModal';
 import { Footer } from './components/Footer';
@@ -91,12 +88,6 @@ const MainLayout: React.FC = () => {
               </>
             )}
 
-            {activeView === 'tracker' && (
-              <div className="pt-4 bg-[#050506]">
-                <ProjectTrackerSection />
-              </div>
-            )}
-
             {activeView === 'booking' && (
               <div className="pt-4 bg-[#050506]">
                 <BookingQuoteSection />
@@ -112,10 +103,8 @@ const MainLayout: React.FC = () => {
         </>
       )}
 
-      {/* Global Modals & Live Communication */}
-      <PaymentModal />
+      {/* Global Modals */}
       <InvoiceModal />
-      <ChatDrawer />
       <ClientSurveyModal />
       <LegalModal />
 

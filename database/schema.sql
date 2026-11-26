@@ -223,15 +223,3 @@ CREATE TABLE IF NOT EXISTS system_settings (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 12. PROJECT CHAT MESSAGES TABLE
-CREATE TABLE IF NOT EXISTS chat_messages (
-    id VARCHAR(64) PRIMARY KEY,
-    project_code VARCHAR(32) NOT NULL,
-    sender VARCHAR(32) NOT NULL, -- 'client', 'team'
-    sender_name VARCHAR(128) NOT NULL,
-    sender_role VARCHAR(128),
-    message TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_chat_messages_project ON chat_messages(project_code, created_at ASC);

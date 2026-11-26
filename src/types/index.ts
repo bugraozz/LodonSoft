@@ -166,17 +166,6 @@ export interface Invoice {
   paidAt?: string;
 }
 
-export interface ChatMessage {
-  id: string;
-  projectCode: string;
-  sender: 'client' | 'team';
-  senderName: string;
-  senderRole?: string;
-  message: string;
-  timestamp: string;
-  attachmentName?: string;
-}
-
 export interface SurveyRatings {
   speed: number; // 1-5
   quality: number; // 1-5
@@ -351,7 +340,6 @@ export interface SystemSettings {
   requireTwoFactorAuth: boolean;
   sessionTimeoutMinutes: number;
   allowClientInvoiceDownload: boolean;
-  allowClientDirectChat: boolean;
   hideInternalTasksFromClient: boolean;
 }
 

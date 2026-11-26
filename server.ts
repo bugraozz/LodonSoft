@@ -15,7 +15,6 @@ import { quotesRouter } from './server/routes/quotes';
 import { invoicesRouter } from './server/routes/invoices';
 import { settingsRouter } from './server/routes/settings';
 import { testimonialsRouter } from './server/routes/testimonials';
-import { chatRouter } from './server/routes/chat';
 import { initPostgresTables, isPostgresConfigured } from './server/db/postgres';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -57,7 +56,6 @@ async function startServer() {
   app.use('/api/invoices', invoicesRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/testimonials', testimonialsRouter);
-  app.use('/api/chat', chatRouter);
 
   // ----------------------------------------------------
   // VITE DEV SERVER OR STATIC PROD SERVE
@@ -73,6 +71,13 @@ async function startServer() {
       server: {
         middlewareMode: true,
         hmr: isHmrDisabled ? false : { server },
+        // The JSON database lives inside the project root. Without this,
+        // saving data (e.g. system settings) triggers a full dev reload.
+        watch: isHmrDisabled
+          ? null
+          : {
+              ignored: ['**/data/**', '**/database/**'],
+            },
       },
       appType: 'spa',
     });
@@ -81,7 +86,7 @@ async function startServer() {
 
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`[Lodonsoft Server] Running on http://0.0.0.0:${PORT}`);
-    console.log(`[Lodonsoft Server] All REST API routes active (/api/projects, /api/portfolio, /api/services, /api/appointments, /api/quotes, /api/invoices, /api/settings, /api/testimonials, /api/chat)`);
+    console.log(`[Lodonsoft Server] All REST API routes active (/api/projects, /api/portfolio, /api/services, /api/appointments, /api/quotes, /api/invoices, /api/settings, /api/testimonials)`);
   });
 }
 

@@ -766,7 +766,7 @@
         "Gelişmiş Form Entegrasyonları"
       ],
       "description": "Yüksek trafik alan haber ve video portalımızın Next.js ile baştan yazılması ve modern tasarım sistemi oluşturulması.",
-      "status": "proposal_sent",
+      "status": "accepted",
       "estimatedCost": "₺95.000",
       "createdAt": "2026-10-06T11:00:00Z"
     },
@@ -796,6 +796,29 @@
     }
   ],
   "invoices": [
+    {
+      "id": "inv-1795021501838",
+      "invoiceNumber": "LOD-2026-INV-4011",
+      "issueDate": "2026-11-18",
+      "dueDate": "2026-11-18",
+      "status": "pending",
+      "clientName": "Aura Capital AG",
+      "clientCompany": "Aura Capital AG",
+      "clientAddress": "Büyükdere Cad. No: 198 Levent / İstanbul",
+      "clientEmail": "billing@auracapital.com",
+      "projectCode": "LOD-2026-01",
+      "items": [
+        {
+          "description": "Aura Fintech – Çok Para Birimli Portalı – Hakediş / Faz Ödemesi",
+          "quantity": 1,
+          "unitPrice": 50000,
+          "total": 50000
+        }
+      ],
+      "subtotal": 50000,
+      "taxAmount": 10000,
+      "totalAmount": 60000
+    },
     {
       "id": "inv-1090",
       "invoiceNumber": "LOD-2026-INV-1090",
@@ -1448,35 +1471,29 @@
     "requireTwoFactorAuth": true,
     "sessionTimeoutMinutes": 30,
     "allowClientInvoiceDownload": true,
-    "allowClientDirectChat": true,
-    "hideInternalTasksFromClient": false
-  },
-  "chatMessages": [
-    {
-      "id": "msg-1",
-      "projectCode": "LOD-2026-01",
-      "sender": "team",
-      "senderName": "Selin Kaya",
-      "senderRole": "Proje Yöneticisi",
-      "message": "Merhaba! Aura Fintech projenizin 4. sprint geliştirme çalışmaları planlandığı şekilde devam ediyor. 3D Secure ve çok para birimli cüzdan modüllerini test ortamına aldık.",
-      "timestamp": "Dün, 14:15"
-    },
-    {
-      "id": "msg-2",
-      "projectCode": "LOD-2026-01",
-      "sender": "client",
-      "senderName": "Aura Capital Ekibi",
-      "message": "Harika bir haber Selin Hanım! Test bağlantısını inceledik, arayüz akışı ve döviz çevrim hızı son derece başarılı görünüyor.",
-      "timestamp": "Dün, 15:30"
-    },
-    {
-      "id": "msg-3",
-      "projectCode": "LOD-2026-01",
-      "sender": "team",
-      "senderName": "Kaan Demir",
-      "senderRole": "Baş Mimar",
-      "message": "Teşekkürler! Önümüzdeki hafta stres testleri ve güvenlik denetimlerine başlıyoruz. İkinci faz hakediş faturası da sisteminize yansıtıldı.",
-      "timestamp": "Bugün, 09:40"
-    }
-  ]
+    "hideInternalTasksFromClient": false,
+    "smsNotifyNewAppointment": true,
+    "smsNotifyPaymentReceived": true,
+    "emailEnabled": true,
+    "emailNotifyNewAppointment": true,
+    "emailNotifyNewQuote": true,
+    "emailNotifyPaymentReceived": true,
+    "emailNotifyPaymentReminder": true,
+    "emailNotifyProjectUpdate": true,
+    "emailNotifyAppointmentReminder": true,
+    "emailWelcomeSubject": "Lodonsoft’a hoş geldiniz",
+    "emailWelcomeTemplate": "Merhaba {musteri_adi},\n\nLodonsoft’a hoş geldiniz. Talebinizi aldık; ekibimiz en kısa sürede sizinle iletişime geçecektir.\n\nLodonsoft",
+    "emailAppointmentSubject": "Randevu talebiniz alındı - Lodonsoft",
+    "emailAppointmentTemplate": "Merhaba {musteri_adi},\n\n{tarih} tarihinde saat {saat} için randevu talebinizi aldık. Ekibimiz randevunuzu onaylamak için sizinle iletişime geçecektir.\n\nLodonsoft",
+    "emailQuoteSubject": "Teklifiniz hazır - Lodonsoft",
+    "emailQuoteTemplate": "Merhaba {musteri_adi},\n\n{proje_adi} projeniz için teklifiniz hazır. Teklifinizi inceleyip onaylamak için: {teklif_linki}\n\nLodonsoft",
+    "emailPaymentSubject": "Ödemeniz alındı - Lodonsoft",
+    "emailPaymentTemplate": "Merhaba {musteri_adi},\n\n{proje_adi} projeniz için {tutar} tutarındaki ödemeniz alınmıştır. Teşekkür ederiz.\n\nLodonsoft",
+    "emailPaymentReminderSubject": "Ödeme hatırlatması - Lodonsoft",
+    "emailPaymentReminderTemplate": "Merhaba {musteri_adi},\n\n{proje_adi} projenize ait {tutar} tutarındaki ödemenin vadesi yaklaşmaktadır. Fatura: {fatura_linki}\n\nLodonsoft",
+    "emailProjectUpdateSubject": "Projenizde yeni gelişme var - Lodonsoft",
+    "emailProjectUpdateTemplate": "Merhaba {musteri_adi},\n\n{proje_adi} projenizin durumu güncellendi: {asama_adi}.\n\nLodonsoft",
+    "emailAppointmentReminderSubject": "Randevu hatırlatması - Lodonsoft",
+    "emailAppointmentReminderTemplate": "Merhaba {musteri_adi},\n\n{tarih} tarihinde saat {saat} için planlanan randevunuzu hatırlatırız.\n\nLodonsoft"
+  }
 }

@@ -3,13 +3,7 @@ import { useApp } from '../context/AppContext';
 import { Printer, X, CheckCircle, Clock } from 'lucide-react';
 
 export const InvoiceModal: React.FC = () => {
-  const {
-    t,
-    activeInvoiceModal,
-    setActiveInvoiceModal,
-    openPaymentModal,
-    systemSettings,
-  } = useApp();
+  const { t, activeInvoiceModal, setActiveInvoiceModal, systemSettings } = useApp();
 
   if (!activeInvoiceModal) return null;
 
@@ -17,16 +11,6 @@ export const InvoiceModal: React.FC = () => {
 
   const handlePrint = () => {
     window.print();
-  };
-
-  const handlePay = () => {
-    setActiveInvoiceModal(null);
-    openPaymentModal({
-      amount: inv.totalAmount,
-      title: `${inv.invoiceNumber} Nolu Fatura`,
-      invoiceId: inv.id,
-      projectCode: inv.projectCode,
-    });
   };
 
   return (
@@ -169,7 +153,7 @@ export const InvoiceModal: React.FC = () => {
 
         {/* Invoice Legal Footnote */}
         <div className="pt-4 border-t border-white/[0.04] text-[11px] text-[#62666d] print:text-neutral-500 space-y-1">
-          <div>* Ödemeler sistemde belirtilen banka IBAN hesabına veya portal üzerinden 256-bit SSL korumalı kart ile yapılmalıdır.</div>
+          <div>* Ödemeler, sözleşmede belirtilen banka IBAN hesabına havale/EFT yoluyla yapılmalıdır.</div>
           {systemSettings.ipTransferClauseEnabled && (
             <div className="text-emerald-400/90 print:text-emerald-700">
               * Fikri Mülkiyet (IP) Maddesi: Fatura bedeli ödendiğinde projeye ait kaynak kodlar ve tasarım hakları eksiksiz devredilir.
@@ -194,14 +178,6 @@ export const InvoiceModal: React.FC = () => {
           )}
 
           <div className="flex items-center gap-2">
-            {inv.status === 'pending' && (
-              <button
-                onClick={handlePay}
-                className="btn-linear-primary px-5 py-2 text-xs font-semibold rounded-lg cursor-pointer"
-              >
-                Hemen Öde
-              </button>
-            )}
             <button
               onClick={() => setActiveInvoiceModal(null)}
               className="px-4 py-2 text-xs font-medium text-[#8a8f98] hover:text-white rounded-lg transition-colors cursor-pointer"

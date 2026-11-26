@@ -7,7 +7,6 @@ import {
   ProjectTracker,
   ProjectMilestone,
   Invoice,
-  ChatMessage,
   ProjectStage,
   AppointmentStatus,
   QuoteStatus,
@@ -24,7 +23,6 @@ import {
   INITIAL_QUOTES,
   INITIAL_PROJECT_TRACKERS,
   INITIAL_INVOICES,
-  INITIAL_CHAT_MESSAGES,
   INITIAL_PROJECTS,
   INITIAL_SERVICES,
   INITIAL_PROCESS_STEPS,
@@ -36,14 +34,6 @@ import {
 } from '../data/initialData';
 import { translations } from '../i18n/translations';
 
-interface PaymentModalState {
-  isOpen: boolean;
-  invoiceId?: string;
-  projectCode?: string;
-  amount: number;
-  title: string;
-}
-
 interface AppContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -51,8 +41,8 @@ interface AppContextType {
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   t: typeof translations.tr;
-  activeView: 'home' | 'admin' | 'tracker' | 'booking';
-  setActiveView: (view: 'home' | 'admin' | 'tracker' | 'booking') => void;
+  activeView: 'home' | 'admin' | 'booking';
+  setActiveView: (view: 'home' | 'admin' | 'booking') => void;
   
   // Data State
   appointments: Appointment[];
@@ -63,9 +53,6 @@ interface AppContextType {
   testimonials: TestimonialItem[];
   processSteps: ProcessStep[];
   invoices: Invoice[];
-  chatMessages: ChatMessage[];
-  activeProjectCode: string;
-  setActiveProjectCode: (code: string) => void;
 
   // System Settings & Audit Logs
   systemSettings: SystemSettings;
@@ -180,20 +167,13 @@ interface AppContextType {
   }) => Invoice;
   markInvoicePaid: (invoiceId: string, paymentMethod?: string) => void;
 
-  addChatMessage: (projectCode: string, message: string, sender: 'client' | 'team', senderName: string) => void;
-
   // Export Utilities
   exportDataAsCsv: (type: 'appointments' | 'quotes' | 'projects' | 'invoices' | 'portfolio' | 'testimonials') => void;
   exportDataAsJson: (type: 'appointments' | 'quotes' | 'projects' | 'invoices' | 'portfolio' | 'testimonials' | 'all') => void;
 
-  // Modals & Drawers
-  paymentModal: PaymentModalState | null;
-  openPaymentModal: (opts: { amount: number; title: string; invoiceId?: string; projectCode?: string }) => void;
-  closePaymentModal: () => void;
+  // Modals
   activeInvoiceModal: Invoice | null;
   setActiveInvoiceModal: (inv: Invoice | null) => void;
-  isChatOpen: boolean;
-  setIsChatOpen: (open: boolean) => void;
   selectedCaseStudy: ProjectItem | null;
   setSelectedCaseStudy: (item: ProjectItem | null) => void;
   isSurveyModalOpen: boolean;
@@ -221,13 +201,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved === 'light' || saved === 'dark' ? saved : 'dark';
   });
 
-  const [activeView, setActiveView] = useState<'home' | 'admin' | 'tracker' | 'booking'>('home');
-  const [activeProjectCode, setActiveProjectCode] = useState<string>('');
+  const [activeView, setActiveView] = useState<'home' | 'admin' | 'booking'>('home');
 
   // Modals
-  const [paymentModal, setPaymentModal] = useState<PaymentModalState | null>(null);
   const [activeInvoiceModal, setActiveInvoiceModal] = useState<Invoice | null>(null);
-  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [selectedCaseStudy, setSelectedCaseStudy] = useState<ProjectItem | null>(null);
   const [isSurveyModalOpen, setIsSurveyModalOpen] = useState<boolean>(false);
   const [surveyTargetProjectCode, setSurveyTargetProjectCode] = useState<string | undefined>(undefined);
@@ -325,11 +302,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
       .catch(() => {});
   }, []);
-
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
-    const saved = localStorage.getItem('lodonsoft_chat');
-    return saved ? JSON.parse(saved) : INITIAL_CHAT_MESSAGES;
-  });
 
   const [systemSettings, setSystemSettings] = useState<SystemSettings>(() => {
     const saved = localStorage.getItem('lodonsoft_settings');
@@ -576,10 +548,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('lodonsoft_invoices', JSON.stringify(invoices));
   }, [invoices]);
-
-  useEffect(() => {
-    localStorage.setItem('lodonsoft_chat', JSON.stringify(chatMessages));
-  }, [chatMessages]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
@@ -1326,57 +1294,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const addChatMessage = (
-    projectCode: string,
-    message: string,
-    sender: 'client' | 'team',
-    senderName: string
-  ) => {
-    const newMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      projectCode,
-      sender,
-      senderName,
-      senderRole: sender === 'team' ? 'Teknik Ekip' : 'Müşteri',
-      message,
-      timestamp: language === 'tr' ? 'Şimdi' : 'Just now',
-    };
-    setChatMessages((prev) => [...prev, newMsg]);
-    fetch(`/api/chat/${encodeURIComponent(projectCode)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newMsg),
-    }).catch(() => {});
-
-    if (sender === 'client') {
-      setTimeout(() => {
-        const autoReplies =
-          language === 'tr'
-            ? [
-                'Mesajınız teknik mimarımız ve proje yöneticimize iletildi. İlgili sprint üzerinde kontrol edip hemen dönüş yapıyoruz!',
-                'Geri bildiriminiz için teşekkürler! Test ortamında gerekli güncellemeyi inceleyip size bağlantıyı paylaşıyoruz.',
-                'Talebiniz kaydedildi. Bugün saat 17:00 sprint değerlendirmesinde konuyu ele alacağız.',
-              ]
-            : [
-                'Message received by our lead architect! We are reviewing this sprint task and will get back to you shortly.',
-                'Thanks for the update! We are verifying the staging deploy and will share the test results shortly.',
-                'Noted! This item is scheduled for today’s 17:00 sprint standup review.',
-              ];
-        const randomReply = autoReplies[Math.floor(Math.random() * autoReplies.length)];
-        const replyMsg: ChatMessage = {
-          id: `msg-${Date.now() + 1}`,
-          projectCode,
-          sender: 'team',
-          senderName: 'Selin Kaya',
-          senderRole: 'Proje Yöneticisi',
-          message: randomReply,
-          timestamp: language === 'tr' ? 'Şimdi' : 'Just now',
-        };
-        setChatMessages((prev) => [...prev, replyMsg]);
-      }, 1200);
-    }
-  };
-
   const downloadFile = (content: string, fileName: string, contentType: string) => {
     const a = document.createElement('a');
     const file = new Blob([content], { type: contentType });
@@ -1443,24 +1360,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     else if (type === 'portfolio') dataToExport = portfolioProjects;
     else if (type === 'invoices') dataToExport = invoices;
     else if (type === 'testimonials') dataToExport = testimonials;
-    else dataToExport = { appointments, quotes, projects, portfolioProjects, services, testimonials, processSteps, invoices, chatMessages, exportDate: dateStr };
+    else dataToExport = { appointments, quotes, projects, portfolioProjects, services, testimonials, processSteps, invoices, exportDate: dateStr };
 
     const jsonStr = JSON.stringify(dataToExport, null, 2);
     downloadFile(jsonStr, `lodonsoft-${type}-${dateStr}.json`, 'application/json');
-  };
-
-  const openPaymentModal = (opts: { amount: number; title: string; invoiceId?: string; projectCode?: string }) => {
-    setPaymentModal({
-      isOpen: true,
-      amount: opts.amount,
-      title: opts.title,
-      invoiceId: opts.invoiceId,
-      projectCode: opts.projectCode,
-    });
-  };
-
-  const closePaymentModal = () => {
-    setPaymentModal(null);
   };
 
   return (
@@ -1482,9 +1385,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         testimonials,
         processSteps,
         invoices,
-        chatMessages,
-        activeProjectCode,
-        setActiveProjectCode,
         systemSettings,
         updateSystemSettings,
         resetSystemSettings,
@@ -1525,16 +1425,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addSprintTask,
         createInvoice,
         markInvoicePaid,
-        addChatMessage,
         exportDataAsCsv,
         exportDataAsJson,
-        paymentModal,
-        openPaymentModal,
-        closePaymentModal,
         activeInvoiceModal,
         setActiveInvoiceModal,
-        isChatOpen,
-        setIsChatOpen,
         selectedCaseStudy,
         setSelectedCaseStudy,
         isSurveyModalOpen,

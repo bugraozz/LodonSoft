@@ -6,10 +6,9 @@ export const translations = {
       projects: 'Projeler',
       testimonials: 'Referanslar',
       process: 'Süreç',
-      tracker: 'Proje Takibi',
       booking: 'Randevu & Teklif',
       adminPortal: 'Yönetim Paneli',
-      clientView: 'Müşteri Görünümü',
+      clientView: 'Siteye Dön',
       getProposal: 'Teklif & Randevu Al',
     },
 
@@ -21,7 +20,6 @@ export const translations = {
         'Lodonsoft; özel web ve mobil yazılımlardan kurumsal bulut mimarilerine, şeffaf süreç takibi ve güvenli altyapılarla uçtan uca dijital dönüşüm sağlar.',
       ctaBooking: 'Toplantı Planla',
       ctaQuote: 'Hızlı Fiyat Teklifi Al',
-      ctaTrack: 'Projemi Takip Et',
     },
 
     // Services
@@ -94,9 +92,6 @@ export const translations = {
       guarantee3Desc: 'Tüm repo, tasarım tokenları ve bulut altyapısı koşulsuz şirketinizin mülkiyetindedir.',
       guarantee4Title: '6 Ay Ücretsiz Garanti SLA',
       guarantee4Desc: 'Canlıya çıkış sonrasında olası hatalara ve güvenlik güncellemelerine karşı 6 ay tam garanti.',
-      trackerCtaTitle: 'Bu Süreci Anlık Olarak İzleyin',
-      trackerCtaDesc: 'Müşterilerimiz her aşamayı, sprint görevlerini ve teslimat tarihlerini canlı takip portalımızdan şeffafça izler.',
-      trackerCtaBtn: 'Canlı Takip Portalını İncele',
       bookingCtaBtn: 'Keşif Toplantısı Planla',
     },
 
@@ -139,56 +134,7 @@ export const translations = {
       quoteCodeLabel: 'Teklif Takip Kodu',
       successMessageAppointment: 'Belirttiğiniz tarih ve saat için randevunuz sisteme işlendi. E-posta adresinize takvim daveti iletildi.',
       successMessageQuote: 'Proje detaylarınız teknik ekibimiz tarafından inceleniyor. 24 saat içinde detaylı kapsam ve teklif dosyanız iletilecektir.',
-      trackNow: 'Takip Kodunu Kopyala & İncele',
       close: 'Tamam',
-    },
-
-    // Project Tracker
-    tracker: {
-      sectionTitle: 'Müşteri Proje Destek Merkezi',
-      sectionSubtitle:
-        'Teknik ekiple mesajlaşın, projenize ait faturaları görüntüleyin ve hakediş/faz ödemelerinizi güvenle yönetin.',
-      inputPlaceholder: 'Proje kodunuzu girin (Örn: LOD-2026-01)',
-      searchBtn: 'Projeyi Sorgula',
-      demoCodesHint: 'Örnek proje kodları:',
-      overallProgress: 'Genel Tamamlanma Oranı',
-      projectManager: 'Baş Mimar / Proje Yöneticisi:',
-      budgetPaid: 'Ödenen / Toplam Bütçe:',
-      estDelivery: 'Tahmini Canlıya Alış:',
-      milestonesTitle: 'Proje Fazları & İlerleme',
-      activeSprintTitle: 'Aktif Sprint Görevleri',
-      activityLogTitle: 'Son İşlem & Güncelleme Geçmişi',
-      chatWithTeam: 'Teknik Ekiple Mesajlaş',
-      payMilestone: 'Hakediş / Faz Ödemesi Yap',
-      viewInvoice: 'Faturayı Görüntüle',
-      statusDone: 'Tamamlandı',
-      statusInProgress: 'Devam Ediyor',
-      statusPlanned: 'Planlandı',
-      notFoundTitle: 'Kayıt Bulunamadı',
-      notFoundDesc: 'Girilen takip koduna ait aktif bir proje bulunamadı. Lütfen kodunuzu kontrol edin.',
-    },
-
-    // Payment
-    payment: {
-      modalTitle: 'Güvenli Hakediş & Fatura Ödemesi',
-      modalSubtitle: '256-Bit SSL şifrelemeli 3D Secure güvenli ödeme geçidi.',
-      amountToPay: 'Ödenecek Tutar:',
-      milestoneLabel: 'İlgili Aşama / Fatura:',
-      cardNumber: 'Kart Numarası',
-      cardHolder: 'Kart Üzerindeki İsim',
-      expiry: 'Son Kullanma Tarihi',
-      cvv: 'CVV Güvenlik Kodu',
-      installment: 'Taksit Seçeneği',
-      singlePayment: 'Tek Çekim',
-      installments3: '3 Taksit (Vade farksız)',
-      installments6: '6 Taksit',
-      useTestCard: 'Test Kartı Bilgilerini Doldur',
-      payNow: 'Güvenli Ödemeyi Tamamla',
-      processing: 'Ödeme İşleniyor...',
-      securityNotice: 'Kart bilgileriniz saklanmaz, PCI-DSS Level 1 uyumlu olarak bankanıza iletilir.',
-      successTitle: 'Ödeme Başarıyla Alındı!',
-      successDesc: 'İşlem onaylandı ve otomatik e-faturanız oluşturuldu.',
-      viewGeneratedInvoice: 'Oluşturulan Faturayı Görüntüle',
     },
 
     // Invoice
@@ -214,19 +160,6 @@ export const translations = {
       statusPending: 'ÖDEME BEKLİYOR',
       printPdf: 'Yazdır / PDF Olarak Kaydet',
       close: 'Kapat',
-    },
-
-    // Live Chat
-    chat: {
-      title: 'Müşteri & Mühendislik Sohbeti',
-      leadEngineer: 'Selin Kaya (Proje Yöneticisi)',
-      statusActive: 'Çevrimiçi',
-      inputPlaceholder: 'Mesajınızı yazın...',
-      send: 'Gönder',
-      quickQuery1: 'Projemle ilgili son gelişme nedir?',
-      quickQuery2: 'Teknik ekibe bir sorum var.',
-      quickQuery3: 'Faturam hakkında bilgi alabilir miyim?',
-      typing: 'Ekip yanıt hazırlıyor...',
     },
 
     // Admin Dashboard
@@ -288,10 +221,9 @@ export const translations = {
       projects: 'Projects',
       testimonials: 'Testimonials',
       process: 'Process',
-      tracker: 'Project Tracker',
       booking: 'Booking & Quotes',
       adminPortal: 'Admin Portal',
-      clientView: 'Client Portal',
+      clientView: 'Back to Site',
       getProposal: 'Get Proposal & Booking',
     },
 
@@ -303,7 +235,6 @@ export const translations = {
         'Lodonsoft delivers end-to-end engineering from bespoke web and mobile apps to resilient cloud architectures with real-time milestone tracking and transparent workflows.',
       ctaBooking: 'Schedule Discovery Call',
       ctaQuote: 'Request Custom Quote',
-      ctaTrack: 'Track My Project',
       metric1Value: '48+',
       metric1Label: 'Enterprise Systems Shipped',
       metric2Value: '99.98%',
@@ -384,9 +315,6 @@ export const translations = {
       guarantee3Desc: 'All repositories, design tokens, and cloud infrastructure belong entirely to you.',
       guarantee4Title: '6-Month Warranty SLA',
       guarantee4Desc: 'Comprehensive post-launch defect warranty and proactive security patching.',
-      trackerCtaTitle: 'Track Every Milestone in Real Time',
-      trackerCtaDesc: 'Our clients monitor live sprint tickets, build status, and deliverables through our dedicated portal.',
-      trackerCtaBtn: 'Explore Live Tracker',
       bookingCtaBtn: 'Schedule Discovery Call',
     },
 
@@ -429,56 +357,7 @@ export const translations = {
       quoteCodeLabel: 'Quote Reference Code',
       successMessageAppointment: 'Your appointment has been registered. A calendar invitation has been sent to your email.',
       successMessageQuote: 'Our engineering architects are reviewing your specifications. A comprehensive proposal will be delivered within 24 hours.',
-      trackNow: 'Copy Reference & Track',
       close: 'Done',
-    },
-
-    // Project Tracker
-    tracker: {
-      sectionTitle: 'Client Project Support Center',
-      sectionSubtitle:
-        'Message the technical team, view project invoices, and manage milestone payments securely.',
-      inputPlaceholder: 'Enter your project code (e.g. LOD-2026-01)',
-      searchBtn: 'Inspect Project',
-      demoCodesHint: 'Example project codes:',
-      overallProgress: 'Overall Completion',
-      projectManager: 'Lead Architect / Manager:',
-      budgetPaid: 'Paid / Total Budget:',
-      estDelivery: 'Estimated Go-Live:',
-      milestonesTitle: 'Milestones & Phase Breakdown',
-      activeSprintTitle: 'Current Sprint Backlog',
-      activityLogTitle: 'Activity & Audit Log',
-      chatWithTeam: 'Message Engineering Team',
-      payMilestone: 'Settle Milestone Payment',
-      viewInvoice: 'View Official Invoice',
-      statusDone: 'Completed',
-      statusInProgress: 'In Progress',
-      statusPlanned: 'Planned',
-      notFoundTitle: 'Project Not Found',
-      notFoundDesc: 'No project matching this reference code was found. Please check your tracking code.',
-    },
-
-    // Payment
-    payment: {
-      modalTitle: 'Secure Milestone & Invoice Payment',
-      modalSubtitle: '256-Bit SSL encrypted 3D Secure checkout gateway.',
-      amountToPay: 'Amount Due:',
-      milestoneLabel: 'Phase / Invoice Item:',
-      cardNumber: 'Card Number',
-      cardHolder: 'Cardholder Name',
-      expiry: 'Expiration Date',
-      cvv: 'CVV Security Code',
-      installment: 'Installment Plan',
-      singlePayment: 'Single Payment',
-      installments3: '3 Installments (0% interest)',
-      installments6: '6 Installments',
-      useTestCard: 'Fill Test Card Details',
-      payNow: 'Authorize Secure Payment',
-      processing: 'Processing Transaction...',
-      securityNotice: 'Card details are never stored locally. Encrypted directly via PCI-DSS Level 1 compliant gateway.',
-      successTitle: 'Payment Settled Successfully!',
-      successDesc: 'Transaction verified and automated tax invoice generated.',
-      viewGeneratedInvoice: 'Inspect Generated Invoice',
     },
 
     // Invoice
@@ -504,19 +383,6 @@ export const translations = {
       statusPending: 'PAYMENT PENDING',
       printPdf: 'Print / Save as PDF',
       close: 'Close',
-    },
-
-    // Live Chat
-    chat: {
-      title: 'Project Engineering Chat',
-      leadEngineer: 'Selin Kaya (Technical Lead)',
-      statusActive: 'Online',
-      inputPlaceholder: 'Type a message to the team...',
-      send: 'Send',
-      quickQuery1: 'What is the latest update on my project?',
-      quickQuery2: 'I have a question for the technical team.',
-      quickQuery3: 'Can I get information about my invoice?',
-      typing: 'Team is drafting a response...',
     },
 
     // Admin Dashboard

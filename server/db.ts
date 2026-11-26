@@ -10,7 +10,6 @@ import {
   INITIAL_INVOICES,
   INITIAL_SYSTEM_SETTINGS,
   INITIAL_TESTIMONIALS,
-  INITIAL_CHAT_MESSAGES,
 } from '../src/data/initialData';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -29,7 +28,6 @@ export interface DatabaseSchema {
   invoices: any[];
   testimonials: any[];
   settings: any;
-  chatMessages: any[];
 }
 
 export function readDb(): DatabaseSchema {
@@ -44,7 +42,6 @@ export function readDb(): DatabaseSchema {
         invoices: INITIAL_INVOICES,
         testimonials: INITIAL_TESTIMONIALS,
         settings: INITIAL_SYSTEM_SETTINGS,
-        chatMessages: INITIAL_CHAT_MESSAGES,
       };
       fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
       fs.writeFileSync(DB_FILE, JSON.stringify(initialDb, null, 2), 'utf-8');
@@ -62,7 +59,6 @@ export function readDb(): DatabaseSchema {
       invoices: parsed.invoices || INITIAL_INVOICES,
       testimonials: parsed.testimonials || INITIAL_TESTIMONIALS,
       settings: parsed.settings || INITIAL_SYSTEM_SETTINGS,
-      chatMessages: parsed.chatMessages || INITIAL_CHAT_MESSAGES,
     };
   } catch (err) {
     console.error('[DB] Error reading db.json, returning seeded default:', err);
@@ -75,7 +71,6 @@ export function readDb(): DatabaseSchema {
       invoices: INITIAL_INVOICES,
       testimonials: INITIAL_TESTIMONIALS,
       settings: INITIAL_SYSTEM_SETTINGS,
-      chatMessages: INITIAL_CHAT_MESSAGES,
     };
   }
 }

@@ -1,12 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Globe, Shield, Menu, X, Sun, Moon } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { language, setLanguage, theme, toggleTheme, t, activeView, setActiveView } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  const handleNavClick = (view: 'home' | 'tracker' | 'booking' | 'admin', anchorId?: string) => {
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 8);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleNavClick = (view: 'home' | 'booking' | 'admin', anchorId?: string) => {
     setActiveView(view);
     setMobileMenuOpen(false);
     if (view === 'home' && anchorId) {
@@ -26,7 +34,13 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-transparent  ">
+    <header
+      className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        isScrolled
+          ? 'bg-[#050506]/85 backdrop-blur-xl border-b border-white/[0.07] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-8 h-16">
           {/* Zone 1: Single text element wordmark */}
@@ -65,14 +79,6 @@ export const Navbar: React.FC = () => {
               className="hover:text-[#f7f8f8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.nav.process}
-            </button>
-            <button
-              onClick={() => handleNavClick('tracker')}
-              className={`hover:text-[#f7f8f8] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'tracker' ? 'text-white font-semibold' : ''
-              }`}
-            >
-              {t.nav.tracker}
             </button>
             <button
               onClick={() => handleNavClick('booking')}
@@ -169,12 +175,6 @@ export const Navbar: React.FC = () => {
             className="block w-full text-left py-2 text-[#8a8f98] hover:text-white font-medium text-sm"
           >
             {t.nav.process}
-          </button>
-          <button
-            onClick={() => handleNavClick('tracker')}
-            className="block w-full text-left py-2 text-white font-medium text-sm"
-          >
-            {t.nav.tracker}
           </button>
           <button
             onClick={() => handleNavClick('booking')}

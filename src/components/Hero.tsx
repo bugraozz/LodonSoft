@@ -1,35 +1,18 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '../context/AppContext';
 import {
   ArrowRight,
   Calendar,
-  Search,
   ChevronDown,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BackgroundBeams } from '@aceternity/ui';
 
 export const Hero: React.FC = () => {
-  const { t, setActiveView, setActiveProjectCode } = useApp();
-  const [quickTrackerInput, setQuickTrackerInput] = useState('');
-
-  const handleQuickTrackSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (quickTrackerInput.trim()) {
-      setActiveProjectCode(quickTrackerInput.trim());
-      setActiveView('tracker');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  const handleDemoCode = (code: string) => {
-    setActiveProjectCode(code);
-    setActiveView('tracker');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const { t, setActiveView } = useApp();
 
   return (
-    <section className="relative w-full min-h-[calc(100vh-4rem)] min-h-[calc(100dvh-4rem)] flex flex-col justify-between items-center overflow-hidden   linear-glow-hero px-4 py-8 sm:py-12">
+    <section className="relative -mt-16 w-full min-h-screen min-h-[100dvh] flex flex-col justify-between items-center overflow-hidden linear-glow-hero px-4 pt-24 pb-8 sm:pt-28 sm:pb-12">
       {/* Top spacer to guarantee perfect optical vertical centering */}
       <div className="w-full h-4 hidden sm:block" />
 
@@ -88,56 +71,6 @@ export const Hero: React.FC = () => {
           </button>
         </motion.div>
 
-        {/* Centered High-Precision Project Tracking Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="pt-10 max-w-xl mx-auto"
-        >
-          <form
-            onSubmit={handleQuickTrackSubmit}
-            className="flex items-center gap-2 bg-[#0c0d11] border border-white/[0.12] rounded-2xl p-1.5 focus-within:border-white/40 focus-within:shadow-[0_0_30px_rgba(255,255,255,0.1)] transition-all shadow-2xl"
-          >
-            <Search className="w-4 h-4 text-[#8a8f98] ml-3 shrink-0" />
-            <input
-              type="text"
-              placeholder={t.tracker.inputPlaceholder}
-              value={quickTrackerInput}
-              onChange={(e) => setQuickTrackerInput(e.target.value)}
-              className="bg-transparent border-none text-xs sm:text-sm text-white placeholder:text-[#62666d] focus:outline-hidden w-full px-2 font-mono"
-            />
-            <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-[#8a8f98] bg-white/[0.04] border border-white/[0.08] rounded-md">
-              ↵ Enter
-            </kbd>
-            <button
-              type="submit"
-              className="px-4 py-2.5 text-xs font-semibold text-white bg-white/[0.08] hover:bg-white/[0.18] border border-white/[0.12] rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {t.hero.ctaTrack}
-            </button>
-          </form>
-
-          {/* Quick Demo Code Hints */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs text-[#62666d]">
-            <span>{t.tracker.demoCodesHint}</span>
-            <button
-              type="button"
-              onClick={() => handleDemoCode('LOD-2026-01')}
-              className="font-mono text-[#8a8f98] hover:text-white px-1.5 py-0.5 rounded bg-white/[0.02] hover:bg-white/[0.08] border border-white/[0.05] transition-colors cursor-pointer"
-            >
-              LOD-2026-01
-            </button>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={() => handleDemoCode('LOD-2026-02')}
-              className="font-mono text-[#8a8f98] hover:text-white px-1.5 py-0.5 rounded bg-white/[0.02] hover:bg-white/[0.08] border border-white/[0.05] transition-colors cursor-pointer"
-            >
-              LOD-2026-02
-            </button>
-          </div>
-        </motion.div>
       </div>
 
       {/* Subtle Scroll Down Indicator */}

@@ -187,16 +187,6 @@ export async function initPostgresTables(): Promise<boolean> {
           data JSONB NOT NULL,
           created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
         );
-
-        CREATE TABLE IF NOT EXISTS chat_messages (
-          id VARCHAR(64) PRIMARY KEY,
-          project_code VARCHAR(32) NOT NULL,
-          sender VARCHAR(32) NOT NULL,
-          sender_name VARCHAR(128) NOT NULL,
-          sender_role VARCHAR(128),
-          message TEXT NOT NULL,
-          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-        );
       `);
       console.log('[PostgreSQL] Database tables initialized successfully.');
       return true;

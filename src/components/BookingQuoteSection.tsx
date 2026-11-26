@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { INITIAL_SERVICES } from '../data/initialData';
-import { Calendar, FileText, CheckCircle2, Copy, ArrowRight, Video, Users } from 'lucide-react';
+import { Calendar, FileText, CheckCircle2, Copy, Video, Users } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'motion/react';
 
 export const BookingQuoteSection: React.FC = () => {
-  const { language, t, addAppointment, addQuote, setActiveView, setActiveProjectCode, services, systemSettings, openLegalModal } = useApp();
+  const { language, t, addAppointment, addQuote, services, systemSettings, openLegalModal } = useApp();
   const [activeTab, setActiveTab] = useState<'appointment' | 'quote'>('appointment');
 
   // Appointment Form State
@@ -116,15 +116,6 @@ export const BookingQuoteSection: React.FC = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
-  };
-
-  const handleGoToTracker = () => {
-    if (generatedCode) {
-      setActiveProjectCode(generatedCode);
-    }
-    setIsSuccessModalOpen(false);
-    setActiveView('tracker');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -652,14 +643,6 @@ export const BookingQuoteSection: React.FC = () => {
             </div>
 
             <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={handleGoToTracker}
-                className="btn-linear-primary w-full py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-lg flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>{t.booking.trackNow}</span>
-                <ArrowRight className="w-4 h-4 text-black" />
-              </button>
               <button
                 type="button"
                 onClick={() => setIsSuccessModalOpen(false)}

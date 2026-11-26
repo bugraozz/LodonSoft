@@ -6,17 +6,21 @@ import {
   QuoteRequest,
   ProjectTracker,
   Invoice,
-  ChatMessage,
   TestimonialItem,
   SystemSettings,
   AuditLogItem,
   NotificationLogItem,
 } from '../types';
 
-export const HERO_IMAGE = '/src/assets/images/hero_software_workspace_1791573639901.jpg';
-export const PROJECT_FINTECH_IMAGE = '/src/assets/images/project_fintech_mobile_1791573653377.jpg';
-export const PROJECT_HEALTHTECH_IMAGE = '/src/assets/images/project_healthtech_cloud_1791573664177.jpg';
-export const PROJECT_LOGISTICS_IMAGE = '/src/assets/images/project_logistics_ai_1791573675949.jpg';
+import heroImage from '../assets/images/hero_software_workspace_1791573639901.jpg';
+import projectFintechImage from '../assets/images/project_fintech_mobile_1791573653377.jpg';
+import projectHealthtechImage from '../assets/images/project_healthtech_cloud_1791573664177.jpg';
+import projectLogisticsImage from '../assets/images/project_logistics_ai_1791573675949.jpg';
+
+export const HERO_IMAGE = heroImage;
+export const PROJECT_FINTECH_IMAGE = projectFintechImage;
+export const PROJECT_HEALTHTECH_IMAGE = projectHealthtechImage;
+export const PROJECT_LOGISTICS_IMAGE = projectLogisticsImage;
 
 export const INITIAL_SERVICES: ServiceItem[] = [
   {
@@ -582,35 +586,6 @@ export const INITIAL_INVOICES: Invoice[] = [
     taxAmount: 10000,
     totalAmount: 60000,
     status: 'pending',
-  },
-];
-
-export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
-  {
-    id: 'msg-1',
-    projectCode: 'LOD-2026-01',
-    sender: 'team',
-    senderName: 'Selin Kaya',
-    senderRole: 'Proje Yöneticisi',
-    message: 'Merhaba! Aura Fintech projenizin 3D Secure ve çok para birimli cüzdan modülleriyle ilgili teknik desteğe hazırız. Sorularınız için bize yazabilirsiniz.',
-    timestamp: 'Dün, 14:15',
-  },
-  {
-    id: 'msg-2',
-    projectCode: 'LOD-2026-01',
-    sender: 'client',
-    senderName: 'Aura Capital Ekibi',
-    message: 'Harika bir haber Selin Hanım! Test bağlantısını inceledik, arayüz akışı ve döviz çevrim hızı son derece başarılı görünüyor.',
-    timestamp: 'Dün, 15:30',
-  },
-  {
-    id: 'msg-3',
-    projectCode: 'LOD-2026-01',
-    sender: 'team',
-    senderName: 'Kaan Demir',
-    senderRole: 'Baş Mimar',
-    message: 'Teşekkürler! Önümüzdeki hafta stres testleri ve güvenlik denetimlerine başlıyoruz. İkinci faz hakediş faturası da sisteminize yansıtıldı.',
-    timestamp: 'Bugün, 09:40',
   },
 ];
 
@@ -1199,7 +1174,6 @@ Verileriniz, yasal mevzuatta öngörülen zamanaşımı süreleri ve şirket pol
   requireTwoFactorAuth: true,
   sessionTimeoutMinutes: 30,
   allowClientInvoiceDownload: true,
-  allowClientDirectChat: true,
   hideInternalTasksFromClient: false,
 };
 
