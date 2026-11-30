@@ -57,6 +57,9 @@ async function startServer() {
   app.use('/api/settings', settingsRouter);
   app.use('/api/testimonials', testimonialsRouter);
 
+  // Serve local assets
+  app.use('/src/assets', express.static(path.resolve(__dirname, 'src', 'assets')));
+
   // ----------------------------------------------------
   // VITE DEV SERVER OR STATIC PROD SERVE
   // ----------------------------------------------------

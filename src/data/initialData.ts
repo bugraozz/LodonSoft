@@ -12,15 +12,10 @@ import {
   NotificationLogItem,
 } from '../types';
 
-import heroImage from '../assets/images/hero_software_workspace_1791573639901.jpg';
-import projectFintechImage from '../assets/images/project_fintech_mobile_1791573653377.jpg';
-import projectHealthtechImage from '../assets/images/project_healthtech_cloud_1791573664177.jpg';
-import projectLogisticsImage from '../assets/images/project_logistics_ai_1791573675949.jpg';
-
-export const HERO_IMAGE = heroImage;
-export const PROJECT_FINTECH_IMAGE = projectFintechImage;
-export const PROJECT_HEALTHTECH_IMAGE = projectHealthtechImage;
-export const PROJECT_LOGISTICS_IMAGE = projectLogisticsImage;
+export const HERO_IMAGE = '/src/assets/images/hero_software_workspace_1791573639901.jpg';
+export const PROJECT_FINTECH_IMAGE = '/src/assets/images/project_fintech_mobile_1791573653377.jpg';
+export const PROJECT_HEALTHTECH_IMAGE = '/src/assets/images/project_healthtech_cloud_1791573664177.jpg';
+export const PROJECT_LOGISTICS_IMAGE = '/src/assets/images/project_logistics_ai_1791573675949.jpg';
 
 export const INITIAL_SERVICES: ServiceItem[] = [
   {
