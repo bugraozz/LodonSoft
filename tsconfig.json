@@ -19,9 +19,6 @@
     "paths": {
       "@/*": [
         "./*"
-      ],
-      "@aceternity/ui": [
-        "./src/components/ui/index.ts"
       ]
     },
     "allowImportingTsExtensions": true,

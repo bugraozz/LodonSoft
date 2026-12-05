@@ -12,12 +12,43 @@ appointmentsRouter.get('/', (_req: Request, res: Response) => {
 // POST create appointment
 appointmentsRouter.post('/', (req: Request, res: Response) => {
   const db = readDb();
+  const body: Record<string, unknown> =
+    typeof req.body === 'object' && req.body !== null ? req.body : {};
+  const requiredFields = [
+    'clientName',
+    'email',
+    'phone',
+    'serviceId',
+    'serviceName',
+    'date',
+    'timeSlot',
+  ];
+
+  if (
+    requiredFields.some(
+      (field) => typeof body[field] !== 'string' || !(body[field] as string).trim()
+    ) ||
+    !['google_meet', 'zoom', 'office'].includes(String(body.meetingType))
+  ) {
+    res.status(400).json({ error: 'Randevu bilgileri eksik veya geçersiz.' });
+    return;
+  }
+
   const newApt = {
+    clientName: String(body.clientName).trim(),
+    companyName: typeof body.companyName === 'string' ? body.companyName.trim() : '',
+    email: String(body.email).trim(),
+    phone: String(body.phone).trim(),
+    serviceId: String(body.serviceId),
+    serviceName: String(body.serviceName).trim(),
+    date: String(body.date),
+    timeSlot: String(body.timeSlot),
+    meetingType: body.meetingType,
+    notes: typeof body.notes === 'string' ? body.notes.trim() : '',
     id: 'apt-' + Date.now(),
     trackingCode: 'LOD-APP-' + Math.floor(1000 + Math.random() * 9000),
     createdAt: new Date().toISOString(),
     status: 'pending',
-    ...req.body,
   };
   db.appointments.unshift(newApt);
   writeDb(db);

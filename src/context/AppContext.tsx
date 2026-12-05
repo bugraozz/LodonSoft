@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import {
-  Language,
   Theme,
   Appointment,
   QuoteRequest,
@@ -12,6 +11,7 @@ import {
   QuoteStatus,
   ProjectItem,
   ServiceItem,
+  InvoiceDraft,
   ProcessStep,
   TestimonialItem,
   SystemSettings,
@@ -19,10 +19,6 @@ import {
   NotificationLogItem,
 } from '../types';
 import {
-  INITIAL_APPOINTMENTS,
-  INITIAL_QUOTES,
-  INITIAL_PROJECT_TRACKERS,
-  INITIAL_INVOICES,
   INITIAL_PROJECTS,
   INITIAL_SERVICES,
   INITIAL_PROCESS_STEPS,
@@ -35,14 +31,16 @@ import {
 import { translations } from '../i18n/translations';
 
 interface AppContextType {
-  language: Language;
-  setLanguage: (lang: Language) => void;
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   t: typeof translations.tr;
   activeView: 'home' | 'admin' | 'booking';
   setActiveView: (view: 'home' | 'admin' | 'booking') => void;
+  isMobileDeckActive: boolean;
+  setIsMobileDeckActive: (active: boolean) => void;
+  reloadAdminData: () => Promise<void>;
+  clearAdminData: () => void;
   
   // Data State
   appointments: Appointment[];
@@ -65,14 +63,14 @@ interface AppContextType {
   sendTestNotification: (channel: 'sms' | 'email' | 'whatsapp', event?: string) => void;
 
   // Portfolio & Site Content Management Actions
-  addPortfolioProject: (project: Omit<ProjectItem, 'id'>) => void;
-  updatePortfolioProject: (id: string, updated: Partial<ProjectItem>) => void;
-  deletePortfolioProject: (id: string) => void;
+  addPortfolioProject: (project: Omit<ProjectItem, 'id'>) => Promise<void>;
+  updatePortfolioProject: (id: string, updated: Partial<ProjectItem>) => Promise<void>;
+  deletePortfolioProject: (id: string) => Promise<void>;
   resetPortfolioProjects: () => void;
 
-  addService: (service: Omit<ServiceItem, 'id'>) => void;
-  updateService: (id: string, updated: Partial<ServiceItem>) => void;
-  deleteService: (id: string) => void;
+  addService: (service: Omit<ServiceItem, 'id'>) => Promise<void>;
+  updateService: (id: string, updated: Partial<ServiceItem>) => Promise<void>;
+  deleteService: (id: string) => Promise<void>;
   resetServices: () => void;
 
   // Testimonials, Reviews & Survey Actions
@@ -97,8 +95,8 @@ interface AppContextType {
     timeSlot: string;
     meetingType: 'google_meet' | 'zoom' | 'office';
     notes?: string;
-  }) => string;
-  updateAppointmentStatus: (id: string, status: AppointmentStatus) => void;
+  }) => Promise<string>;
+  updateAppointmentStatus: (id: string, status: AppointmentStatus) => Promise<void>;
 
   addQuote: (data: {
     clientName: string;
@@ -110,8 +108,8 @@ interface AppContextType {
     targetTimeline: string;
     features: string[];
     description: string;
-  }) => string;
-  updateQuoteStatus: (id: string, status: QuoteStatus, estimatedCost?: string, extra?: Partial<QuoteRequest>) => void;
+  }) => Promise<string>;
+  updateQuoteStatus: (id: string, status: QuoteStatus, estimatedCost?: string, extra?: Partial<QuoteRequest>) => Promise<void>;
 
   // Live Project Tracker Actions
   addProjectTracker: (projectData: Partial<ProjectTracker>) => Promise<ProjectTracker>;
@@ -155,17 +153,8 @@ interface AppContextType {
   addSprintTask: (projectCode: string, titleTr: string, titleEn: string, assignee: string) => void;
 
   // Billing Actions
-  createInvoice: (inv: {
-    projectCode?: string;
-    clientName: string;
-    clientCompany: string;
-    clientTaxNo?: string;
-    clientAddress: string;
-    clientEmail: string;
-    items: { description: string; quantity: number; unitPrice: number; total: number }[];
-    dueDate: string;
-  }) => Invoice;
-  markInvoicePaid: (invoiceId: string, paymentMethod?: string) => void;
+  createInvoice: (inv: InvoiceDraft) => Promise<Invoice>;
+  markInvoicePaid: (invoiceId: string, paymentMethod?: string) => Promise<void>;
 
   // Export Utilities
   exportDataAsCsv: (type: 'appointments' | 'quotes' | 'projects' | 'invoices' | 'portfolio' | 'testimonials') => void;
@@ -190,18 +179,31 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem('lodonsoft_lang');
-    return saved === 'en' || saved === 'tr' ? saved : 'tr';
-  });
+async function readApiResponse<T>(response: Response): Promise<T> {
+  const payload: unknown = await response.json().catch(() => null);
 
+  if (!response.ok) {
+    const message =
+      typeof payload === 'object' &&
+      payload !== null &&
+      'error' in payload &&
+      typeof payload.error === 'string'
+        ? payload.error
+        : `Sunucu isteği başarısız oldu (${response.status}).`;
+    throw new Error(message);
+  }
+
+  return payload as T;
+}
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem('lodonsoft_theme');
     return saved === 'light' || saved === 'dark' ? saved : 'dark';
   });
 
   const [activeView, setActiveView] = useState<'home' | 'admin' | 'booking'>('home');
+  const [isMobileDeckActive, setIsMobileDeckActive] = useState<boolean>(false);
 
   // Modals
   const [activeInvoiceModal, setActiveInvoiceModal] = useState<Invoice | null>(null);
@@ -211,20 +213,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [legalModal, setLegalModal] = useState<{ isOpen: boolean; activeTab: 'privacy' | 'terms' | 'kvkk' } | null>(null);
 
   // Persistence Initializers
-  const [appointments, setAppointments] = useState<Appointment[]>(() => {
-    const saved = localStorage.getItem('lodonsoft_appointments');
-    return saved ? JSON.parse(saved) : INITIAL_APPOINTMENTS;
-  });
-
-  const [quotes, setQuotes] = useState<QuoteRequest[]>(() => {
-    const saved = localStorage.getItem('lodonsoft_quotes');
-    return saved ? JSON.parse(saved) : INITIAL_QUOTES;
-  });
-
-  const [projects, setProjects] = useState<ProjectTracker[]>(() => {
-    const saved = localStorage.getItem('lodonsoft_projects');
-    return saved ? JSON.parse(saved) : INITIAL_PROJECT_TRACKERS;
-  });
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [quotes, setQuotes] = useState<QuoteRequest[]>([]);
+  const [projects, setProjects] = useState<ProjectTracker[]>([]);
 
   const [portfolioProjects, setPortfolioProjects] = useState<ProjectItem[]>(() => {
     const saved = localStorage.getItem('lodonsoft_portfolio_projects');
@@ -246,56 +237,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : INITIAL_PROCESS_STEPS;
   });
 
-  const [invoices, setInvoices] = useState<Invoice[]>(() => {
-    const saved = localStorage.getItem('lodonsoft_invoices');
-    return saved ? JSON.parse(saved) : INITIAL_INVOICES;
-  });
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
 
   // Fetch initial data from full-stack backend
   useEffect(() => {
-    fetch('/api/projects')
-      .then((r) => r.ok && r.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setProjects(data);
-      })
-      .catch(() => {});
-
     fetch('/api/portfolio')
       .then((r) => r.ok && r.json())
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setPortfolioProjects(data);
+        if (Array.isArray(data)) setPortfolioProjects(data);
       })
       .catch(() => {});
 
     fetch('/api/services')
       .then((r) => r.ok && r.json())
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setServices(data);
+        if (Array.isArray(data)) setServices(data);
       })
       .catch(() => {});
 
-    fetch('/api/appointments')
-      .then((r) => r.ok && r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setAppointments(data);
-      })
-      .catch(() => {});
-
-    fetch('/api/quotes')
-      .then((r) => r.ok && r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setQuotes(data);
-      })
-      .catch(() => {});
-
-    fetch('/api/invoices')
-      .then((r) => r.ok && r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setInvoices(data);
-      })
-      .catch(() => {});
-
-    fetch('/api/settings')
+    fetch('/api/settings/public')
       .then((r) => r.ok && r.json())
       .then((data) => {
         if (data && typeof data === 'object') setSystemSettings((prev) => ({ ...prev, ...data }));
@@ -303,10 +263,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .catch(() => {});
   }, []);
 
-  const [systemSettings, setSystemSettings] = useState<SystemSettings>(() => {
-    const saved = localStorage.getItem('lodonsoft_settings');
-    return saved ? { ...INITIAL_SYSTEM_SETTINGS, ...JSON.parse(saved) } : INITIAL_SYSTEM_SETTINGS;
-  });
+  const [systemSettings, setSystemSettings] = useState<SystemSettings>(INITIAL_SYSTEM_SETTINGS);
+
+  const reloadAdminData = useCallback(async () => {
+    const fetchAdminJson = async <T,>(url: string): Promise<T> =>
+      readApiResponse<T>(
+        await fetch(url, { cache: 'no-store', credentials: 'same-origin' })
+      );
+
+    const [projectData, portfolioData, serviceData, appointmentData, quoteData, invoiceData, settingsData] =
+      await Promise.all([
+        fetchAdminJson<ProjectTracker[]>('/api/projects'),
+        fetchAdminJson<ProjectItem[]>('/api/portfolio'),
+        fetchAdminJson<ServiceItem[]>('/api/services'),
+        fetchAdminJson<Appointment[]>('/api/appointments'),
+        fetchAdminJson<QuoteRequest[]>('/api/quotes'),
+        fetchAdminJson<Invoice[]>('/api/invoices'),
+        fetchAdminJson<Partial<SystemSettings>>('/api/settings'),
+      ]);
+
+    if (
+      !Array.isArray(projectData) ||
+      !Array.isArray(portfolioData) ||
+      !Array.isArray(serviceData) ||
+      !Array.isArray(appointmentData) ||
+      !Array.isArray(quoteData) ||
+      !Array.isArray(invoiceData) ||
+      typeof settingsData !== 'object' ||
+      settingsData === null
+    ) {
+      throw new Error('Yönetim verileri beklenen biçimde alınamadı.');
+    }
+
+    setProjects(projectData);
+    setPortfolioProjects(portfolioData);
+    setServices(serviceData);
+    setAppointments(appointmentData);
+    setQuotes(quoteData);
+    setInvoices(invoiceData);
+    setSystemSettings((current) => ({ ...current, ...settingsData }));
+  }, []);
+
+  const clearAdminData = useCallback(() => {
+    setProjects([]);
+    setPortfolioProjects([]);
+    setServices([]);
+    setAppointments([]);
+    setQuotes([]);
+    setInvoices([]);
+    setSystemSettings(INITIAL_SYSTEM_SETTINGS);
+  }, []);
 
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>(() => {
     const saved = localStorage.getItem('lodonsoft_audit_logs');
@@ -317,10 +323,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const saved = localStorage.getItem('lodonsoft_notification_logs');
     return saved ? JSON.parse(saved) : INITIAL_NOTIFICATION_LOGS;
   });
-
-  useEffect(() => {
-    localStorage.setItem('lodonsoft_settings', JSON.stringify(systemSettings));
-  }, [systemSettings]);
 
   useEffect(() => {
     localStorage.setItem('lodonsoft_audit_logs', JSON.stringify(auditLogs));
@@ -497,11 +499,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAuditLogs([]);
   };
 
-  // Sync with localStorage
-  useEffect(() => {
-    localStorage.setItem('lodonsoft_lang', language);
-  }, [language]);
-
   useEffect(() => {
     localStorage.setItem('lodonsoft_theme', theme);
     document.documentElement.classList.remove('dark', 'light');
@@ -516,18 +513,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setTheme = (t: Theme) => {
     setThemeState(t);
   };
-
-  useEffect(() => {
-    localStorage.setItem('lodonsoft_appointments', JSON.stringify(appointments));
-  }, [appointments]);
-
-  useEffect(() => {
-    localStorage.setItem('lodonsoft_quotes', JSON.stringify(quotes));
-  }, [quotes]);
-
-  useEffect(() => {
-    localStorage.setItem('lodonsoft_projects', JSON.stringify(projects));
-  }, [projects]);
 
   useEffect(() => {
     localStorage.setItem('lodonsoft_portfolio_projects', JSON.stringify(portfolioProjects));
@@ -545,16 +530,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('lodonsoft_process_steps', JSON.stringify(processSteps));
   }, [processSteps]);
 
-  useEffect(() => {
-    localStorage.setItem('lodonsoft_invoices', JSON.stringify(invoices));
-  }, [invoices]);
-
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    document.documentElement.lang = lang;
-  };
-
-  const t = translations[language];
+  const t = translations.tr;
 
   // Survey Modal Control Actions
   const openSurveyModal = (projectCode?: string) => {
@@ -648,39 +624,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Portfolio Management Actions
-  const addPortfolioProject = (projectData: Omit<ProjectItem, 'id'>) => {
-    const newProj: ProjectItem = {
-      ...projectData,
-      id: `proj-${Date.now()}`,
-    };
-    setPortfolioProjects((prev) => [newProj, ...prev]);
-    fetch('/api/portfolio', {
+  const addPortfolioProject = async (projectData: Omit<ProjectItem, 'id'>): Promise<void> => {
+    const created = await readApiResponse<ProjectItem>(await fetch('/api/portfolio', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newProj),
-    }).catch(() => {});
+      credentials: 'same-origin',
+      body: JSON.stringify(projectData),
+    }));
+    setPortfolioProjects((prev) => [created, ...prev]);
   };
 
-  const updatePortfolioProject = (id: string, updated: Partial<ProjectItem>) => {
-    setPortfolioProjects((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updated } : p))
-    );
-    if (selectedCaseStudy && selectedCaseStudy.id === id) {
-      setSelectedCaseStudy((prev) => (prev ? { ...prev, ...updated } : null));
-    }
-    fetch(`/api/portfolio/${encodeURIComponent(id)}`, {
+  const updatePortfolioProject = async (id: string, updated: Partial<ProjectItem>): Promise<void> => {
+    const saved = await readApiResponse<ProjectItem>(await fetch(`/api/portfolio/${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify(updated),
-    }).catch(() => {});
+    }));
+    setPortfolioProjects((prev) => prev.map((project) => (project.id === id ? saved : project)));
+    if (selectedCaseStudy && selectedCaseStudy.id === id) {
+      setSelectedCaseStudy(saved);
+    }
   };
 
-  const deletePortfolioProject = (id: string) => {
+  const deletePortfolioProject = async (id: string): Promise<void> => {
+    await readApiResponse<{ success: boolean }>(
+      await fetch(`/api/portfolio/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      })
+    );
     setPortfolioProjects((prev) => prev.filter((p) => p.id !== id));
     if (selectedCaseStudy && selectedCaseStudy.id === id) {
       setSelectedCaseStudy(null);
     }
-    fetch(`/api/portfolio/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
   };
 
   const resetPortfolioProjects = () => {
@@ -688,33 +665,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Services Management Actions
-  const addService = (serviceData: Omit<ServiceItem, 'id'>) => {
-    const newService: ServiceItem = {
-      ...serviceData,
-      id: `srv-${Date.now()}`,
-    };
-    setServices((prev) => [...prev, newService]);
-    fetch('/api/services', {
+  const addService = async (serviceData: Omit<ServiceItem, 'id'>): Promise<void> => {
+    const created = await readApiResponse<ServiceItem>(await fetch('/api/services', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newService),
-    }).catch(() => {});
+      credentials: 'same-origin',
+      body: JSON.stringify(serviceData),
+    }));
+    setServices((prev) => [...prev, created]);
   };
 
-  const updateService = (id: string, updated: Partial<ServiceItem>) => {
-    setServices((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, ...updated } : s))
-    );
-    fetch(`/api/services/${encodeURIComponent(id)}`, {
+  const updateService = async (id: string, updated: Partial<ServiceItem>): Promise<void> => {
+    const saved = await readApiResponse<ServiceItem>(await fetch(`/api/services/${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify(updated),
-    }).catch(() => {});
+    }));
+    setServices((prev) => prev.map((service) => (service.id === id ? saved : service)));
   };
 
-  const deleteService = (id: string) => {
+  const deleteService = async (id: string): Promise<void> => {
+    await readApiResponse<{ success: boolean }>(
+      await fetch(`/api/services/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      })
+    );
     setServices((prev) => prev.filter((s) => s.id !== id));
-    fetch(`/api/services/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
   };
 
   const resetServices = () => {
@@ -733,7 +711,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Appointments Actions
-  const addAppointment = (data: {
+  const addAppointment = async (data: {
     clientName: string;
     companyName: string;
     email: string;
@@ -744,37 +722,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     timeSlot: string;
     meetingType: 'google_meet' | 'zoom' | 'office';
     notes?: string;
-  }): string => {
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const trackingCode = `LOD-APP-${randomNum}`;
-    const newApt: Appointment = {
-      ...data,
-      id: `apt-${Date.now()}`,
-      trackingCode,
-      status: 'confirmed',
-      createdAt: new Date().toISOString(),
-    };
-    setAppointments((prev) => [newApt, ...prev]);
-    fetch('/api/appointments', {
+  }): Promise<string> => {
+    const created = await readApiResponse<Appointment>(await fetch('/api/appointments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newApt),
-    }).catch(() => {});
-    return trackingCode;
+      credentials: 'same-origin',
+      body: JSON.stringify(data),
+    }));
+    setAppointments((prev) => [created, ...prev]);
+    return created.trackingCode;
   };
 
-  const updateAppointmentStatus = (id: string, status: AppointmentStatus) => {
-    setAppointments((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status } : a))
-    );
-    fetch(`/api/appointments/${encodeURIComponent(id)}`, {
+  const updateAppointmentStatus = async (id: string, status: AppointmentStatus): Promise<void> => {
+    const saved = await readApiResponse<Appointment>(await fetch(`/api/appointments/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({ status }),
-    }).catch(() => {});
+    }));
+    setAppointments((prev) => prev.map((appointment) => (appointment.id === id ? saved : appointment)));
   };
 
-  const addQuote = (data: {
+  const addQuote = async (data: {
     clientName: string;
     companyName: string;
     email: string;
@@ -784,36 +753,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     targetTimeline: string;
     features: string[];
     description: string;
-  }): string => {
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const trackingCode = `LOD-QTE-${randomNum}`;
-    const newQuote: QuoteRequest = {
-      ...data,
-      id: `qte-${Date.now()}`,
-      trackingCode,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-    setQuotes((prev) => [newQuote, ...prev]);
-    fetch('/api/quotes', {
+  }): Promise<string> => {
+    const created = await readApiResponse<QuoteRequest>(await fetch('/api/quotes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newQuote),
-    }).catch(() => {});
-    return trackingCode;
+      credentials: 'same-origin',
+      body: JSON.stringify(data),
+    }));
+    setQuotes((prev) => [created, ...prev]);
+    return created.trackingCode;
   };
 
-  const updateQuoteStatus = (id: string, status: QuoteStatus, estimatedCost?: string, extra?: Partial<QuoteRequest>) => {
-    setQuotes((prev) =>
-      prev.map((q) =>
-        q.id === id ? { ...q, status, estimatedCost: estimatedCost || q.estimatedCost, ...extra } : q
-      )
-    );
-    fetch(`/api/quotes/${encodeURIComponent(id)}`, {
+  const updateQuoteStatus = async (
+    id: string,
+    status: QuoteStatus,
+    estimatedCost?: string,
+    extra?: Partial<QuoteRequest>
+  ): Promise<void> => {
+    const saved = await readApiResponse<QuoteRequest>(await fetch(`/api/quotes/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({ status, estimatedCost, ...extra }),
-    }).catch(() => {});
+    }));
+    setQuotes((prev) => prev.map((quote) => (quote.id === id ? saved : quote)));
   };
 
   // ================= PROJECT TRACKER & DYNAMIC STAGES =================
@@ -989,7 +952,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ? [
               {
                 id: `act-${Date.now()}`,
-                timestamp: language === 'tr' ? 'Az önce' : 'Just now',
+                timestamp: 'Az önce',
                 actor: 'Lodonsoft Ekibi',
                 action: { tr: activityNote, en: activityNote },
               },
@@ -1192,96 +1155,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   };
 
-  const createInvoice = (inv: {
-    projectCode?: string;
-    clientName: string;
-    clientCompany: string;
-    clientTaxNo?: string;
-    clientAddress: string;
-    clientEmail: string;
-    items: { description: string; quantity: number; unitPrice: number; total: number }[];
-    dueDate: string;
-  }): Invoice => {
-    const subtotal = inv.items.reduce((acc, i) => acc + i.total, 0);
-    const taxRate = 20;
-    const taxAmount = Math.round(subtotal * 0.2);
-    const totalAmount = subtotal + taxAmount;
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const invoiceNumber = `LOD-2026-INV-${randomNum}`;
-
-    const newInvoice: Invoice = {
-      id: `inv-${Date.now()}`,
-      invoiceNumber,
-      projectCode: inv.projectCode,
-      clientName: inv.clientName,
-      clientCompany: inv.clientCompany,
-      clientTaxNo: inv.clientTaxNo || 'VKN: 8840291122',
-      clientAddress: inv.clientAddress,
-      clientEmail: inv.clientEmail,
-      issueDate: new Date().toISOString().split('T')[0],
-      dueDate: inv.dueDate,
-      items: inv.items,
-      subtotal,
-      taxRate,
-      taxAmount,
-      totalAmount,
-      status: 'pending',
-    };
-
-    setInvoices((prev) => [newInvoice, ...prev]);
-    fetch('/api/invoices', {
+  const createInvoice = async (invoiceDraft: InvoiceDraft): Promise<Invoice> => {
+    const savedInvoice = await readApiResponse<Invoice>(await fetch('/api/invoices', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newInvoice),
-    }).catch(() => {});
-    return newInvoice;
+      credentials: 'same-origin',
+      body: JSON.stringify(invoiceDraft),
+    }));
+    setInvoices((prev) => [savedInvoice, ...prev]);
+    return savedInvoice;
   };
 
-  const markInvoicePaid = (invoiceId: string, paymentMethod?: string) => {
-    let paidAmount = 0;
-    let projCode = '';
+  const markInvoicePaid = async (invoiceId: string, paymentMethod?: string): Promise<void> => {
+    const previousInvoice = invoices.find((invoice) => invoice.id === invoiceId);
+    if (!previousInvoice) throw new Error('Fatura bulunamadı.');
 
-    setInvoices((prev) =>
-      prev.map((inv) => {
-        if (inv.id === invoiceId) {
-          paidAmount = inv.totalAmount;
-          projCode = inv.projectCode || '';
-          return {
-            ...inv,
-            status: 'paid',
-            paymentMethod: paymentMethod || '3D Secure Kredi Kartı',
-            paidAt: new Date().toISOString().split('T')[0],
-          };
-        }
-        return inv;
-      })
-    );
-
-    fetch(`/api/invoices/${encodeURIComponent(invoiceId)}`, {
+    const paidAt = new Date().toISOString().split('T')[0];
+    const savedInvoice = await readApiResponse<Invoice>(
+      await fetch(`/api/invoices/${encodeURIComponent(invoiceId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({
         status: 'paid',
         paymentMethod: paymentMethod || '3D Secure Kredi Kartı',
-        paidAt: new Date().toISOString().split('T')[0],
+        paidAt,
       }),
-    }).catch(() => {});
+      })
+    );
+    setInvoices((prev) =>
+      prev.map((invoice) => (invoice.id === invoiceId ? savedInvoice : invoice))
+    );
 
-    if (projCode) {
+    if (previousInvoice.projectCode) {
       setProjects((prev) =>
         prev.map((p) => {
-          if (p.projectCode === projCode) {
+          if (p.projectCode === previousInvoice.projectCode) {
             return {
               ...p,
-              paidAmount: Math.min(p.totalBudget, p.paidAmount + paidAmount),
+              paidAmount: Math.min(p.totalBudget, p.paidAmount + previousInvoice.totalAmount),
               activities: [
                 {
                   id: `act-${Date.now()}`,
-                  timestamp: language === 'tr' ? 'Bugün' : 'Today',
+                  timestamp: 'Bugün',
                   actor: 'Sistem',
                   action: {
-                    tr: `₺${paidAmount.toLocaleString('tr-TR')} tutarında hakediş ödemesi başarıyla tahsil edildi.`,
-                    en: `Milestone payment of ₺${paidAmount.toLocaleString('tr-TR')} settled successfully.`,
+                    tr: `₺${previousInvoice.totalAmount.toLocaleString('tr-TR')} tutarında hakediş ödemesi başarıyla tahsil edildi.`,
+                    en: `Milestone payment of ₺${previousInvoice.totalAmount.toLocaleString('tr-TR')} settled successfully.`,
                   },
                 },
                 ...p.activities,
@@ -1369,8 +1289,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider
       value={{
-        language,
-        setLanguage,
         theme,
         setTheme,
         toggleTheme,
@@ -1386,6 +1304,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         processSteps,
         invoices,
         systemSettings,
+        reloadAdminData,
+        clearAdminData,
         updateSystemSettings,
         resetSystemSettings,
         auditLogs,
@@ -1439,6 +1359,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         legalModal,
         openLegalModal,
         closeLegalModal,
+        isMobileDeckActive,
+        setIsMobileDeckActive,
       }}
     >
       {children}

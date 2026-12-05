@@ -4,9 +4,10 @@ import { INITIAL_SERVICES } from '../data/initialData';
 import { Calendar, FileText, CheckCircle2, Copy, Video, Users } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'motion/react';
+import { LogoBurst } from '@/components/ui/logo-burst';
 
 export const BookingQuoteSection: React.FC = () => {
-  const { language, t, addAppointment, addQuote, services, systemSettings, openLegalModal } = useApp();
+  const { t, addAppointment, addQuote, services, systemSettings, openLegalModal } = useApp();
   const [activeTab, setActiveTab] = useState<'appointment' | 'quote'>('appointment');
 
   // Appointment Form State
@@ -41,6 +42,8 @@ export const BookingQuoteSection: React.FC = () => {
   const [generatedCode, setGeneratedCode] = useState<string | null>(null);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const timeSlots = ['10:00', '11:30', '14:00', '15:30', '17:00'];
   const featureOptions = [
@@ -66,48 +69,64 @@ export const BookingQuoteSection: React.FC = () => {
     );
   };
 
-  const handleAppointmentSubmit = (e: React.FormEvent) => {
+  const handleAppointmentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!aptName || !aptEmail || !aptPhone) return;
+    setIsSubmitting(true);
+    setSubmissionError(null);
 
-    const matchedService = services.find((s) => s.id === aptService);
-    const code = addAppointment({
-      clientName: aptName,
-      companyName: aptCompany || 'Bireysel / Girişimci',
-      email: aptEmail,
-      phone: aptPhone,
-      serviceId: aptService,
-      serviceName: matchedService ? matchedService.title[language] : 'Özel Yazılım',
-      date: aptDate,
-      timeSlot: aptTime,
-      meetingType: aptChannel,
-      notes: aptNotes,
-    });
+    try {
+      const matchedService = services.find((s) => s.id === aptService);
+      const code = await addAppointment({
+        clientName: aptName,
+        companyName: aptCompany || 'Bireysel / Girişimci',
+        email: aptEmail,
+        phone: aptPhone,
+        serviceId: aptService,
+        serviceName: matchedService ? matchedService.title.tr : 'Özel Yazılım',
+        date: aptDate,
+        timeSlot: aptTime,
+        meetingType: aptChannel,
+        notes: aptNotes,
+      });
 
-    confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-    setGeneratedCode(code);
-    setIsSuccessModalOpen(true);
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      setGeneratedCode(code);
+      setIsSuccessModalOpen(true);
+    } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : 'Randevu talebi gönderilemedi.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleQuoteSubmit = (e: React.FormEvent) => {
+  const handleQuoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quoteName || !quoteEmail || !quotePhone) return;
+    setIsSubmitting(true);
+    setSubmissionError(null);
 
-    const code = addQuote({
-      clientName: quoteName,
-      companyName: quoteCompany || 'Girişim',
-      email: quoteEmail,
-      phone: quotePhone,
-      selectedServices: quoteServices,
-      budgetRange: quoteBudget,
-      targetTimeline: quoteTimeline,
-      features: quoteFeatures,
-      description: quoteDescription,
-    });
+    try {
+      const code = await addQuote({
+        clientName: quoteName,
+        companyName: quoteCompany || 'Girişim',
+        email: quoteEmail,
+        phone: quotePhone,
+        selectedServices: quoteServices,
+        budgetRange: quoteBudget,
+        targetTimeline: quoteTimeline,
+        features: quoteFeatures,
+        description: quoteDescription,
+      });
 
-    confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-    setGeneratedCode(code);
-    setIsSuccessModalOpen(true);
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      setGeneratedCode(code);
+      setIsSuccessModalOpen(true);
+    } catch (error) {
+      setSubmissionError(error instanceof Error ? error.message : 'Teklif talebi gönderilemedi.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopyCode = () => {
@@ -119,8 +138,17 @@ export const BookingQuoteSection: React.FC = () => {
   };
 
   return (
-    <section id="booking" className="py-24 bg-[#050506] border-b border-white/[0.08]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="booking" className="relative isolate overflow-hidden py-24 bg-[#050506] border-b border-white/[0.08]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 opacity-25">
+        <LogoBurst
+          tentacleCount={180}
+          color="#f5f1f0"
+          radius={0.95}
+          duration={1.6}
+          replayOnClick={false}
+        />
+      </div>
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -146,11 +174,11 @@ export const BookingQuoteSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="flex items-center gap-1.5 p-1 bg-[#0a0b0e] border border-white/[0.08] rounded-xl max-w-md mb-8"
+          className="flex items-center gap-1.5 p-1 bg-[#0a0b0e] border border-white/[0.10] rounded-none max-w-md mb-8"
         >
           <button
             onClick={() => setActiveTab('appointment')}
-            className={`flex-1 py-2 px-4 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 py-2 px-4 text-xs sm:text-sm font-medium rounded-none transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'appointment'
                 ? 'bg-white text-black shadow-xs'
                 : 'text-[#8a8f98] hover:text-white'
@@ -161,7 +189,7 @@ export const BookingQuoteSection: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('quote')}
-            className={`flex-1 py-2 px-4 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 py-2 px-4 text-xs sm:text-sm font-medium rounded-none transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'quote'
                 ? 'bg-white text-black shadow-xs'
                 : 'text-[#8a8f98] hover:text-white'
@@ -178,7 +206,7 @@ export const BookingQuoteSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="linear-card rounded-2xl p-6 sm:p-10 shadow-2xl max-w-4xl"
+          className="border border-white/[0.12] bg-[#0a0b0e] rounded-none p-6 sm:p-10 shadow-[0_30px_80px_-35px_rgba(0,0,0,0.95)] max-w-7xl"
         >
           {activeTab === 'appointment' ? (
             /* ================= APPOINTMENT SCHEDULER ================= */
@@ -196,7 +224,7 @@ export const BookingQuoteSection: React.FC = () => {
                   >
                     {services.map((s) => (
                       <option key={s.id} value={s.id} className="bg-[#050506] text-white">
-                        {s.number}. {s.title[language]} ({s.startingPrice})
+                        {s.number}. {s.title.tr} ({s.startingPrice})
                       </option>
                     ))}
                   </select>
@@ -384,12 +412,18 @@ export const BookingQuoteSection: React.FC = () => {
                 </label>
               )}
 
+              {submissionError && (
+                <p role="alert" className="text-sm text-red-300">
+                  {submissionError}
+                </p>
+              )}
               <div className="pt-2 flex justify-end">
                 <button
                   type="submit"
-                  className="btn-linear-primary px-6 py-3 text-sm font-semibold rounded-lg cursor-pointer"
+                  disabled={isSubmitting}
+                  className="btn-linear-primary px-6 py-3 text-sm font-semibold rounded-lg cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {t.booking.submitAppointment}
+                  {isSubmitting ? 'Gönderiliyor…' : t.booking.submitAppointment}
                 </button>
               </div>
             </form>
@@ -413,7 +447,7 @@ export const BookingQuoteSection: React.FC = () => {
                           : 'bg-[#050506] border-white/[0.08] text-[#8a8f98] hover:text-white'
                       }`}
                     >
-                      <span className="truncate">{s.title[language]}</span>
+                      <span className="truncate">{s.title.tr}</span>
                       {quoteServices.includes(s.id) && (
                         <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                       )}
@@ -590,12 +624,18 @@ export const BookingQuoteSection: React.FC = () => {
                 </div>
               </label>
 
+              {submissionError && (
+                <p role="alert" className="text-sm text-red-300">
+                  {submissionError}
+                </p>
+              )}
               <div className="pt-2 flex justify-end">
                 <button
                   type="submit"
-                  className="btn-linear-primary px-6 py-3 text-sm font-semibold rounded-lg cursor-pointer"
+                  disabled={isSubmitting}
+                  className="btn-linear-primary px-6 py-3 text-sm font-semibold rounded-lg cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {t.booking.submitQuote}
+                  {isSubmitting ? 'Gönderiliyor…' : t.booking.submitQuote}
                 </button>
               </div>
             </form>

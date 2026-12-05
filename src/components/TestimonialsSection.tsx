@@ -224,7 +224,7 @@ export const StaggerTestimonials: React.FC<{ items: StaggerCardItem[] }> = ({ it
             'bg-background border-2 border-border hover:bg-primary hover:text-primary-foreground',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95'
           )}
-          aria-label="Previous testimonial"
+          aria-label="Önceki yorum"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
@@ -236,7 +236,7 @@ export const StaggerTestimonials: React.FC<{ items: StaggerCardItem[] }> = ({ it
             'bg-background border-2 border-border hover:bg-primary hover:text-primary-foreground',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95'
           )}
-          aria-label="Next testimonial"
+          aria-label="Sonraki yorum"
         >
           <ChevronRight className="w-6 h-6" />
         </button>
@@ -246,7 +246,7 @@ export const StaggerTestimonials: React.FC<{ items: StaggerCardItem[] }> = ({ it
 };
 
 export const TestimonialsSection: React.FC = () => {
-  const { language, t, openSurveyModal, testimonials } = useApp();
+  const { t, openSurveyModal, testimonials } = useApp();
   const [activeFilter, setActiveFilter] = useState<'all' | 'google' | 'survey' | 'reference'>('all');
 
   // Filter counts
@@ -272,16 +272,16 @@ export const TestimonialsSection: React.FC = () => {
     });
 
     const mapped = rawFiltered.map((item: TestimonialItem, idx: number) => {
-      const quoteText = typeof item.quote === 'string' ? item.quote : item.quote[language] || item.quote.tr;
-      const roleText = typeof item.role === 'string' ? item.role : item.role[language] || item.role.tr;
+      const quoteText = typeof item.quote === 'string' ? item.quote : item.quote.tr;
+      const roleText = typeof item.role === 'string' ? item.role : item.role.tr;
       
       let badge = 'Doğrulanmış';
       if (item.source === 'google') {
         badge = 'Google 5.0 ★';
       } else if (item.source === 'client_survey') {
-        badge = language === 'tr' ? 'Onaylı Anket' : 'Verified Survey';
+        badge = 'Onaylı Anket';
       } else if (item.source === 'direct') {
-        badge = language === 'tr' ? 'Kurumsal Referans' : 'Enterprise Ref';
+        badge = 'Kurumsal Referans';
       }
 
       const defaultAvatar =
@@ -320,7 +320,7 @@ export const TestimonialsSection: React.FC = () => {
     }
 
     return mapped;
-  }, [testimonials, activeFilter, language]);
+  }, [testimonials, activeFilter]);
 
   return (
     <section id="testimonials" className="py-24 bg-[#050506]  relative font-sans text-[#d0d6e0] overflow-hidden">
@@ -340,9 +340,7 @@ export const TestimonialsSection: React.FC = () => {
               {t.testimonials.sectionTitle || 'Mühendislik Kalitesi ve Müşteri Deneyimi'}
             </h2>
             <p className="mt-3 text-[15px] text-[#8a8f98] leading-[1.6]">
-              {language === 'tr'
-                ? 'Google İşletme profilimizden senkronize edilen 5.0 yıldızlı referanslar, proje teslim sonrası uygulanan tarafsız anketler ve kurumsal referanslarımız.'
-                : 'Verified Google Business reviews, post-delivery survey feedback, and enterprise client references.'}
+              Google İşletme profilimizden senkronize edilen 5.0 yıldızlı referanslar, proje teslim sonrası uygulanan tarafsız anketler ve kurumsal referanslarımız.
             </p>
           </motion.div>
 
@@ -356,7 +354,7 @@ export const TestimonialsSection: React.FC = () => {
           >
             <button
               onClick={() => openSurveyModal()}
-              className="bg-white text-black hover:bg-neutral-100 font-[510] text-[13px] px-4 py-2 rounded-[6px] cursor-pointer flex items-center gap-2 transition-all shadow-sm active:scale-95 border border-white"
+              className="bg-white text-black hover:bg-neutral-100 font-[510] text-[13px] px-4 py-2 rounded-none cursor-pointer flex items-center gap-2 transition-all shadow-sm active:scale-95 border border-white"
               title="Teslim edilen projeniz için anket doldurun"
             >
               <MessageSquarePlus className="w-4 h-4 text-black" />
@@ -367,7 +365,7 @@ export const TestimonialsSection: React.FC = () => {
               href="https://maps.google.com/?cid=lodonsoft-reviews"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-linear-ghost flex items-center gap-2"
+              className="btn-linear-ghost flex items-center gap-2 rounded-none!"
               title="Google İşletme profilimizi görüntüleyin"
             >
               <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
@@ -401,14 +399,14 @@ export const TestimonialsSection: React.FC = () => {
             type="button"
             onClick={() => setActiveFilter('all')}
             className={cn(
-              'px-4 py-2 text-[13px] rounded-full border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
+              'px-4 py-2 text-[13px] rounded-none border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
               activeFilter === 'all'
                 ? 'bg-white text-black border-white font-[510] shadow-sm'
                 : 'bg-transparent text-[#8a8f98] border-[#23252a] hover:text-white hover:border-[#383b3f]'
             )}
           >
-            <span>{language === 'tr' ? 'Tüm Değerlendirmeler' : 'All Reviews'}</span>
-            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-full', activeFilter === 'all' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
+            <span>Tüm Değerlendirmeler</span>
+            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-none', activeFilter === 'all' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
               {counts.all}
             </span>
           </button>
@@ -418,7 +416,7 @@ export const TestimonialsSection: React.FC = () => {
             type="button"
             onClick={() => setActiveFilter('google')}
             className={cn(
-              'px-4 py-2 text-[13px] rounded-full border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
+              'px-4 py-2 text-[13px] rounded-none border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
               activeFilter === 'google'
                 ? 'bg-white text-black border-white font-[510] shadow-sm'
                 : 'bg-transparent text-[#8a8f98] border-[#23252a] hover:text-white hover:border-[#383b3f]'
@@ -430,8 +428,8 @@ export const TestimonialsSection: React.FC = () => {
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
             </svg>
-            <span>{language === 'tr' ? 'Google Yorumları' : 'Google Reviews'}</span>
-            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-full', activeFilter === 'google' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
+            <span>Google Yorumları</span>
+            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-none', activeFilter === 'google' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
               {counts.google}
             </span>
           </button>
@@ -441,15 +439,15 @@ export const TestimonialsSection: React.FC = () => {
             type="button"
             onClick={() => setActiveFilter('survey')}
             className={cn(
-              'px-4 py-2 text-[13px] rounded-full border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
+              'px-4 py-2 text-[13px] rounded-none border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
               activeFilter === 'survey'
                 ? 'bg-white text-black border-white font-[510] shadow-sm'
                 : 'bg-transparent text-[#8a8f98] border-[#23252a] hover:text-white hover:border-[#383b3f]'
             )}
           >
             <CheckCircle2 className="w-3.5 h-3.5 text-[#27a644]" />
-            <span>{language === 'tr' ? 'Müşteri Yorumları & Anketler' : 'Client Feedback'}</span>
-            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-full', activeFilter === 'survey' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
+            <span>Müşteri Yorumları & Anketler</span>
+            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-none', activeFilter === 'survey' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
               {counts.survey}
             </span>
           </button>
@@ -459,15 +457,15 @@ export const TestimonialsSection: React.FC = () => {
             type="button"
             onClick={() => setActiveFilter('reference')}
             className={cn(
-              'px-4 py-2 text-[13px] rounded-full border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
+              'px-4 py-2 text-[13px] rounded-none border transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 select-none',
               activeFilter === 'reference'
                 ? 'bg-white text-black border-white font-[510] shadow-sm'
                 : 'bg-transparent text-[#8a8f98] border-[#23252a] hover:text-white hover:border-[#383b3f]'
             )}
           >
             <Building2 className="w-3.5 h-3.5 text-[#8a8f98]" />
-            <span>{language === 'tr' ? 'Kurumsal Referanslar' : 'Enterprise References'}</span>
-            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-full', activeFilter === 'reference' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
+            <span>Kurumsal Referanslar</span>
+            <span className={cn('font-mono text-[11px] px-1.5 py-0.2 rounded-none', activeFilter === 'reference' ? 'bg-black/10 text-black' : 'bg-[#161718] text-[#8a8f98]')}>
               {counts.reference}
             </span>
           </button>
@@ -484,15 +482,7 @@ export const TestimonialsSection: React.FC = () => {
           <StaggerTestimonials items={currentItems} />
         </motion.div>
 
-        {/* Interactive Helper Indicator */}
-        <div className="mt-4 flex items-center justify-center gap-2 text-xs font-mono text-[#62666d]">
-          <MousePointerClick className="w-3.5 h-3.5 text-[#8a8f98]" />
-          <span>
-            {language === 'tr'
-              ? 'Kartların üzerine tıklayarak veya yön butonlarını kullanarak yorumları inceleyebilirsiniz.'
-              : 'Click any card or use the chevron navigation buttons to browse testimonials.'}
-          </span>
-        </div>
+    
 
       </div>
     </section>

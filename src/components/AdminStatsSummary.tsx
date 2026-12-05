@@ -21,7 +21,7 @@ interface AdminStatsSummaryProps {
 }
 
 export const AdminStatsSummary: React.FC<AdminStatsSummaryProps> = ({ onSelectTab, activeTab }) => {
-  const { appointments, invoices, quotes, language } = useApp();
+  const { appointments, invoices, quotes } = useApp();
 
   // 2. Bekleyen Randevular (Pending Appointments)
   const pendingAppointments = appointments.filter((a) => a.status === 'pending');

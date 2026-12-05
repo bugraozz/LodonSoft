@@ -12,12 +12,40 @@ quotesRouter.get('/', (_req: Request, res: Response) => {
 // POST create quote request
 quotesRouter.post('/', (req: Request, res: Response) => {
   const db = readDb();
+  const body: Record<string, unknown> =
+    typeof req.body === 'object' && req.body !== null ? req.body : {};
+  const hasString = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
+  const hasStringArray = (value: unknown) =>
+    Array.isArray(value) && value.every((item) => typeof item === 'string');
+
+  if (
+    !hasString(body.clientName) ||
+    !hasString(body.email) ||
+    !hasString(body.phone) ||
+    !hasString(body.budgetRange) ||
+    !hasString(body.targetTimeline) ||
+    !hasString(body.description) ||
+    !hasStringArray(body.selectedServices) ||
+    !hasStringArray(body.features)
+  ) {
+    res.status(400).json({ error: 'Teklif bilgileri eksik veya geçersiz.' });
+    return;
+  }
+
   const newQuote = {
+    clientName: String(body.clientName).trim(),
+    companyName: typeof body.companyName === 'string' ? body.companyName.trim() : '',
+    email: String(body.email).trim(),
+    phone: String(body.phone).trim(),
+    selectedServices: body.selectedServices,
+    budgetRange: String(body.budgetRange).trim(),
+    targetTimeline: String(body.targetTimeline).trim(),
+    features: body.features,
+    description: String(body.description).trim(),
     id: 'q-' + Date.now(),
     trackingCode: 'LOD-Q-' + Math.floor(1000 + Math.random() * 9000),
     createdAt: new Date().toISOString(),
     status: 'pending',
-    ...req.body,
   };
   db.quotes.unshift(newQuote);
   writeDb(db);

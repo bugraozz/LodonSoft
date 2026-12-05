@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   MotionConfig,
   motion,
@@ -8,38 +8,46 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export type Project = {
   id?: string;
   name: string;
-  /** One sentence for screen readers: what the project is. */
+  /** One sentence for screen readers & card copy: what the project is. */
   summary: string;
   url: string;
-  /** Short address shown on the button when the real one is long (a preview URL). */
+  /** Short address shown in the browser bar when the real one is long. */
   display?: string;
   /** A screenshot of the site, ideally 16:9. */
   image: string;
-  /** The arrow's colour, from the project's own brand. */
+  /** The accent colour for highlights. */
   accent: string;
   /** Small label in the card's top corner (category, year…). */
   meta?: string;
+  client?: string;
+  year?: string;
+  category?: string;
+  metrics?: string[];
+  technologies?: string[];
 };
 
-const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export type ProjectDeckProps = {
   projects: Project[];
-  /** The page ground; the cut-out corner that holds the visit button is filled with it. */
+  /** The page ground. */
   ground?: string;
   className?: string;
   children?: ReactNode;
-  /** When set, clicking a card opens its case study. */
+  /** When set, clicking a card or its CTA opens its case study. */
   onSelect?: (project: Project) => void;
-  /** Screen-reader label for the card click target. */
+  /** Label for the primary case-study button. */
   selectLabel?: string;
+  /** Label for the external live link button. */
+  visitLabel?: string;
+  /** Called on mobile when the sticky full-screen deck enters or leaves active view. */
+  onMobileActiveChange?: (active: boolean) => void;
 };
 
 export function ProjectDeck({
@@ -48,26 +56,80 @@ export function ProjectDeck({
   className,
   children,
   onSelect,
-  selectLabel = 'View project',
+  selectLabel = 'View case study',
+  visitLabel = 'Live Demo',
+  onMobileActiveChange,
 }: ProjectDeckProps) {
-  const deck = useRef(null as HTMLElement | null);
+  const deck = useRef<HTMLElement | null>(null);
+  const lastMobileActiveRef = useRef(false);
   const reduce = useReducedMotion() ?? false;
   const count = projects.length;
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (!onMobileActiveChange) return;
+
+    const setActive = (next: boolean) => {
+      if (lastMobileActiveRef.current !== next) {
+        lastMobileActiveRef.current = next;
+        onMobileActiveChange(next);
+      }
+    };
+
+    if (!isMobile || count === 0) {
+      setActive(false);
+      return;
+    }
+
+    const checkActive = () => {
+      const el = deck.current;
+      if (!el) {
+        setActive(false);
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      setActive(rect.top <= 56 && rect.bottom >= vh - 56);
+    };
+
+    checkActive();
+    window.addEventListener('scroll', checkActive, { passive: true });
+    window.addEventListener('resize', checkActive, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', checkActive);
+      window.removeEventListener('resize', checkActive);
+      setActive(false);
+    };
+  }, [isMobile, count, onMobileActiveChange]);
+
   const { scrollYProgress } = useScroll({ target: deck, offset: ['start start', 'end end'] });
-  // a light, critically damped smoothing: it follows the wheel closely and never overshoots
-  const progress = useSpring(scrollYProgress, { stiffness: 380, damping: 48, mass: 0.35 });
+  const progress = useSpring(scrollYProgress, { stiffness: 360, damping: 44, mass: 0.35 });
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* one screen of scroll per card; the stage stays pinned while they are dealt onto it */}
+      {/* Scroll runway: sticky 100svh stage deals cards vertically on desktop and slides full-screen left on mobile */}
       <section
         ref={deck}
         className={cn('relative w-full', className)}
-        style={{ height: `${Math.max(1, count) * 100}svh` }}
-        aria-label="Projects"
+        style={{ height: `${Math.max(1, count) * (isMobile ? 95 : 100)}svh` }}
+        aria-label="Projeler"
       >
         <div
-          className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden px-5 [perspective:1800px] sm:px-10 lg:px-14"
+          className={cn(
+            'sticky top-0 grid h-[100svh] place-items-center overflow-hidden [perspective:1800px]',
+            isMobile ? 'px-0 pt-0 pb-0' : 'px-6 pt-16 pb-10 sm:px-10 lg:px-14'
+          )}
           style={{ background: ground }}
         >
           {projects.map((p, i) => (
@@ -78,11 +140,16 @@ export function ProjectDeck({
               count={count}
               progress={progress}
               still={reduce}
+              isMobile={isMobile}
               ground={ground}
               onSelect={onSelect}
               selectLabel={selectLabel}
+              visitLabel={visitLabel}
             />
           ))}
+
+          {/* Bottom scroll progress indicator */}
+          {count > 1 && <ProgressBar count={count} progress={progress} isMobile={isMobile} />}
         </div>
       </section>
       {children}
@@ -90,8 +157,53 @@ export function ProjectDeck({
   );
 }
 
+function ProgressBar({
+  count,
+  progress,
+  isMobile,
+}: {
+  count: number;
+  progress: MotionValue<number>;
+  isMobile: boolean;
+}) {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    return progress.on('change', (v) => {
+      const idx = Math.min(count - 1, Math.max(0, Math.round(v * (count - 1))));
+      setActive((prev) => (prev === idx ? prev : idx));
+    });
+  }, [progress, count]);
+
+  return (
+    <div
+      className={cn(
+        'pointer-events-none absolute inset-x-0 z-30 flex items-center justify-center px-4',
+        isMobile ? 'bottom-3' : 'bottom-3.5 sm:bottom-5'
+      )}
+    >
+      <div className="flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#0a0b0f]/85 px-3.5 py-1.5 backdrop-blur-md">
+        <span className="font-mono text-[10px] text-zinc-300">
+          {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {Array.from({ length: count }, (_, idx) => (
+            <span
+              key={idx}
+              className={cn(
+                'h-1.5 rounded-full transition-all duration-300',
+                idx === active ? 'w-5 bg-white' : 'w-1.5 bg-white/25'
+              )}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
-const ENTER = 0.72; // share of each card's screen spent arriving; the rest it rests in place
+const ENTER = 0.72; // share of each card's screen spent arriving on desktop
 
 /** How far card `j` has arrived (0 below the window, 1 landed) at deck progress `v`. */
 function arrived(j: number, v: number, count: number) {
@@ -106,113 +218,180 @@ function Card({
   count,
   progress,
   still,
+  isMobile,
   ground,
   onSelect,
   selectLabel,
+  visitLabel,
 }: {
   p: Project;
   i: number;
   count: number;
   progress: MotionValue<number>;
   still: boolean;
+  isMobile: boolean;
   ground: string;
   onSelect?: (project: Project) => void;
   selectLabel: string;
+  visitLabel: string;
 }) {
-  // cards now lying on top of this one, counted smoothly
+  const span = Math.max(1, count - 1);
+
+  // Desktop vertical stacking transforms
   const above = (v: number) => {
     let n = 0;
     for (let j = i + 1; j < count; j++) n += arrived(j, v, count);
     return Math.min(3, n);
   };
-  const y = useTransform(progress, (v) => `${(1 - arrived(i, v, count)) * 108 - above(v) * 5}svh`); // covered cards lift so their edges show
-  const rotateX = useTransform(progress, (v) => -(1 - arrived(i, v, count)) * 30 + above(v) * 5);
-  const scale = useTransform(progress, (v) => 0.9 + 0.1 * arrived(i, v, count) - above(v) * 0.05);
-  const filter = useTransform(progress, (v) => `blur(${((1 - arrived(i, v, count)) ** 2 * 12 + above(v) * 1.1).toFixed(2)}px)`);
-  const dim = useTransform(progress, (v) => above(v) * 0.15);
-  // reduced motion: no travel, each card simply appears in place when its turn comes
-  const stillY = useTransform(progress, (v) => (arrived(i, v, count) >= 0.5 ? '0svh' : '110svh'));
+  const deskY = useTransform(progress, (v) => `${(1 - arrived(i, v, count)) * 108 - above(v) * 4.5}svh`);
+  const deskRotateX = useTransform(progress, (v) => -(1 - arrived(i, v, count)) * 26 + above(v) * 4.5);
+  const deskScale = useTransform(progress, (v) => 0.9 + 0.1 * arrived(i, v, count) - above(v) * 0.045);
+  const deskFilter = useTransform(
+    progress,
+    (v) => `blur(${((1 - arrived(i, v, count)) ** 2 * 12 + above(v) * 1.1).toFixed(2)}px)`
+  );
+  const deskDim = useTransform(progress, (v) => above(v) * 0.22);
+  const deskStillY = useTransform(progress, (v) => (arrived(i, v, count) >= 0.5 ? '0svh' : '110svh'));
+
+  // Mobile: full-screen edge-to-edge card sliding cleanly to the LEFT (-100%) as new card enters from RIGHT (+100% -> 0%)
+  const mobX = useTransform(progress, (v) => `${(i - v * span) * 100}%`);
+  const mobStillX = useTransform(progress, (v) => `${(i - Math.round(v * span)) * 100}%`);
+
+  const displayTech = (p.technologies ?? []).slice(0, isMobile ? 4 : 5);
 
   return (
     <motion.article
       aria-label={`${p.name}: ${p.summary}`}
-      className="col-start-1 row-start-1 mt-[4svh] w-[min(100%,calc(78svh*16/9),1480px)] origin-[50%_25%] will-change-[transform,filter] max-sm:w-full"
-      style={{ zIndex: i + 1, ...(still ? { y: stillY } : { y, rotateX, scale, filter }) }}
+      className={cn(
+        'col-start-1 row-start-1 will-change-[transform,filter]',
+        isMobile
+          ? 'h-[100svh] w-screen'
+          : 'h-[min(78svh,760px)] w-[min(100%,calc(78svh*16/9),1520px)] origin-[50%_25%]'
+      )}
+      style={
+        isMobile
+          ? { x: still ? mobStillX : mobX, zIndex: i + 1 }
+          : { zIndex: i + 1, ...(still ? { y: deskStillY } : { y: deskY, rotateX: deskRotateX, scale: deskScale, filter: deskFilter }) }
+      }
     >
       <div
-        className="group relative overflow-hidden rounded-[24px] border border-white/[0.09] shadow-[0_50px_90px_-35px_rgba(0,0,0,0.9)]"
-        style={{ background: ground }}
+        className={cn(
+          'group relative h-full w-full overflow-hidden bg-[#0a0b0f]',
+          isMobile
+            ? 'rounded-none border-0'
+            : 'rounded-none border border-white/[0.12] shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95)]'
+        )}
+        style={{ background: ground === '#050506' ? '#08090d' : ground }}
       >
-        {/* the whole project, edge to edge */}
-        <img
-          src={p.image}
-          alt={`${p.name} — ${p.summary}`}
-          loading={i < 2 ? 'eager' : 'lazy'}
-          decoding="async"
-          className="block aspect-[16/9] w-full object-cover object-top max-sm:aspect-[4/5]"
-        />
+        {/* Split project card: editorial copy on the left, project visual on the right */}
+        <div
+          className={cn(
+            'grid h-full w-full',
+            isMobile
+              ? 'grid-rows-[44%_56%]'
+              : 'grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]'
+          )}
+        >
+          {/* Left: project details */}
+          <div
+            className={cn(
+              'relative z-10 flex min-h-0 flex-col justify-center bg-[#0a0b0f]',
+              isMobile ? 'px-5 py-6' : 'px-8 py-10 sm:px-10 lg:px-14 xl:px-16'
+            )}
+          >
+            <div className={cn('max-w-xl', isMobile ? 'max-h-full overflow-hidden' : '')}>
+              {p.meta && (
+                <div className="mb-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 sm:text-[11px]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
+                  <span>{p.meta}</span>
+                </div>
+              )}
 
-        {/* the whole card is a case-study target; the visit link sits above it */}
-        {onSelect && (
+              <h3 className="text-[clamp(1.75rem,4vw,4.25rem)] leading-[0.98] font-bold tracking-[-0.045em] text-white">
+                {p.name}
+              </h3>
+
+              <p className="mt-5 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-lg">
+                {p.summary}
+              </p>
+
+              {displayTech.length > 0 && (
+                <div className={cn('flex flex-wrap gap-2', isMobile ? 'mt-4' : 'mt-7')}>
+                  {displayTech.map((tech, idx) => (
+                    <span
+                      key={idx}
+                      className="rounded-none border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-[10px] font-mono text-zinc-300 sm:text-[11px]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className={cn('flex items-center gap-3', isMobile ? 'mt-5' : 'mt-8')}>
+                {onSelect && (
+                  <button
+                    type="button"
+                    onClick={() => onSelect(p)}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-none bg-white px-4 py-3 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 sm:text-sm"
+                  >
+                    {selectLabel}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                )}
+                {/^https?:\/\//i.test(p.url) && (
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-none border border-white/[0.14] px-4 py-3 text-xs font-semibold text-white transition-colors hover:bg-white/[0.06] sm:text-sm"
+                  >
+                    {visitLabel}
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right: project visual */}
           <button
             type="button"
-            onClick={() => onSelect(p)}
-            aria-label={`${selectLabel}: ${p.name}`}
-            className="absolute inset-0 z-[5] cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white/70"
+            onClick={() => onSelect?.(p)}
+            className={cn(
+              'relative min-h-0 overflow-hidden border-white/[0.12] bg-[#050506]',
+              isMobile ? 'border-t' : 'border-l',
+              onSelect ? 'cursor-pointer' : 'cursor-default'
+            )}
+            aria-label={`${p.name}: ${p.summary}`}
+          >
+            <img
+              src={p.image}
+              alt={`${p.name} — ${p.summary}`}
+              loading={i < 2 ? 'eager' : 'lazy'}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent"
+            />
+            <span className="absolute right-4 top-4 border border-white/[0.12] bg-black/70 px-3 py-1.5 font-mono text-[10px] text-zinc-200 backdrop-blur-md">
+              {String(i + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            </span>
+          </button>
+        </div>
+
+        {/* Desktop depth dimming when covered by next card */}
+        {!isMobile && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-[12] bg-[#050506]"
+            style={{ opacity: still ? 0 : deskDim }}
           />
         )}
-
-        {p.meta && (
-          <div className="pointer-events-none absolute top-4 left-4 z-[6] flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-md border border-white/[0.12] bg-black/65 px-3 py-1.5 text-[10px] font-mono tracking-wide text-zinc-200 uppercase backdrop-blur-md">
-            <span className="size-1.5 shrink-0 rounded-full bg-white/70" />
-            <span className="truncate">{p.meta}</span>
-          </div>
-        )}
-
-        <Visit p={p} ground={ground} />
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-[4] bg-[#050506]"
-          style={{ opacity: still ? 0 : dim }}
-        />
       </div>
     </motion.article>
-  );
-}
-
-/** The visit button, set into a corner cut out of the card. */
-function Visit({ p, ground }: { p: Project; ground: string }) {
-  const R = 18;
-  const corner = (
-    <svg aria-hidden width={R} height={R} viewBox={`0 0 ${R} ${R}`} className="block">
-      <path d={`M${R} 0 V${R} H0 A${R} ${R} 0 0 0 ${R} 0 Z`} fill={ground} />
-    </svg>
-  );
-  return (
-    <div className="absolute right-0 bottom-0 z-10">
-      <div className="absolute right-0 bottom-full">{corner}</div>
-      <div className="absolute right-full bottom-0">{corner}</div>
-      <a
-        href={p.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Visit ${p.name} at ${host(p.url)} (opens in a new tab)`}
-        className="group/visit flex items-center gap-4 rounded-tl-[20px] py-3 pr-1 pl-5 text-white outline-none sm:gap-5 sm:py-4 sm:pl-7"
-        style={{ background: ground }}
-      >
-        <span className="flex max-w-[54vw] flex-col leading-tight sm:max-w-none">
-          <span className="truncate text-[15px] font-semibold tracking-[-0.015em] sm:text-[19px]">{p.name}</span>
-          <span className="truncate text-[12px] text-[#8a8f98] underline-offset-4 group-hover/visit:underline group-focus-visible/visit:underline sm:text-[15px]">
-            {p.display ?? host(p.url)}
-          </span>
-        </span>
-        <span
-          className="grid size-10 shrink-0 place-items-center rounded-full text-[#050506] transition-transform duration-200 ease-out group-hover/visit:rotate-45 group-active/visit:scale-90 group-focus-visible/visit:outline-2 group-focus-visible/visit:outline-offset-2 sm:size-[52px]"
-          style={{ background: p.accent, outlineColor: p.accent }}
-        >
-          <ArrowUpRight className="size-5 sm:size-6" strokeWidth={2.2} />
-        </span>
-      </a>
-    </div>
   );
 }

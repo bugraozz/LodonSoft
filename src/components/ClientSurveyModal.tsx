@@ -10,7 +10,6 @@ export const ClientSurveyModal: React.FC = () => {
     surveyTargetProjectCode,
     projects,
     addTestimonial,
-    language,
     setActiveView,
   } = useApp();
 
@@ -73,27 +72,27 @@ export const ClientSurveyModal: React.FC = () => {
 
     addTestimonial({
       clientName: clientName.trim(),
-      role: { tr: role.trim() || 'Yönetici', en: role.trim() || 'Executive' },
+      role: { tr: role.trim() || 'Yönetici', en: role.trim() || 'Yönetici' },
       company: company.trim() || targetProj?.clientName || 'Partner Şirket',
       industry: {
-        tr: industry.trim() || (language === 'tr' ? 'Teknoloji & Yazılım' : 'Technology & Software'),
-        en: industry.trim() || 'Technology & Software',
+        tr: industry.trim() || 'Teknoloji & Yazılım',
+        en: industry.trim() || 'Teknoloji & Yazılım',
       },
       projectDelivered: {
         tr: deliveredTitle,
         en: deliveredTitle,
       },
       metricHighlight: {
-        tr: metricHighlight.trim() || (language === 'tr' ? '%100 Zamanında Teslim · 5.0 Memnuniyet' : '100% On-Time Delivery · 5.0 CSAT'),
-        en: metricHighlight.trim() || '100% On-Time Delivery · 5.0 CSAT',
+        tr: metricHighlight.trim() || '%100 Zamanında Teslim · 5.0 Memnuniyet',
+        en: metricHighlight.trim() || '%100 Zamanında Teslim · 5.0 Memnuniyet',
       },
       quote: {
         tr: quote.trim(),
         en: quote.trim(),
       },
       outcome: {
-        tr: outcome.trim() || (language === 'tr' ? 'Tüm modüller sıfır hata ile canlıya alındı.' : 'All modules deployed error-free.'),
-        en: outcome.trim() || 'All modules deployed error-free.',
+        tr: outcome.trim() || 'Tüm modüller sıfır hata ile canlıya alındı.',
+        en: outcome.trim() || 'Tüm modüller sıfır hata ile canlıya alındı.',
       },
       verifiedDate: 'Ekim 2026',
       source: 'client_survey',

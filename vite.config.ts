@@ -9,7 +9,6 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
-        '@aceternity/ui': path.resolve(import.meta.dirname, 'src/components/ui/index.ts'),
       },
     },
     server: {

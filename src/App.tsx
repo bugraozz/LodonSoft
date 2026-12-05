@@ -1,21 +1,54 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { ServicesSection } from './components/ServicesSection';
-import { ProjectsSection } from './components/ProjectsSection';
-import { TestimonialsSection } from './components/TestimonialsSection';
-import { ProcessSection } from './components/ProcessSection';
-import { BookingQuoteSection } from './components/BookingQuoteSection';
-import { AdminDashboard } from './components/AdminDashboard';
-import { InvoiceModal } from './components/InvoiceModal';
-import { ClientSurveyModal } from './components/ClientSurveyModal';
-import { LegalModal } from './components/LegalModal';
 import { Footer } from './components/Footer';
 import { ShieldAlert, LogIn, Mail, Phone } from 'lucide-react';
+import { getAdminHref, isAdminRoute } from './config/admin';
+
+const AdminPortal = lazy(() =>
+  import('./components/AdminPortal').then((module) => ({ default: module.AdminPortal }))
+);
+const Hero = lazy(() => import('./components/Hero').then((module) => ({ default: module.Hero })));
+const ServicesSection = lazy(() =>
+  import('./components/ServicesSection').then((module) => ({ default: module.ServicesSection }))
+);
+const ProjectsSection = lazy(() =>
+  import('./components/ProjectsSection').then((module) => ({ default: module.ProjectsSection }))
+);
+const TestimonialsSection = lazy(() =>
+  import('./components/TestimonialsSection').then((module) => ({
+    default: module.TestimonialsSection,
+  }))
+);
+const BookingQuoteSection = lazy(() =>
+  import('./components/BookingQuoteSection').then((module) => ({
+    default: module.BookingQuoteSection,
+  }))
+);
+const ClientSurveyModal = lazy(() =>
+  import('./components/ClientSurveyModal').then((module) => ({ default: module.ClientSurveyModal }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then((module) => ({ default: module.LegalModal }))
+);
 
 const MainLayout: React.FC = () => {
-  const { activeView, setActiveView, systemSettings } = useApp();
+  const { activeView, systemSettings, isSurveyModalOpen, legalModal } = useApp();
+  const publicView = activeView === 'admin' ? 'home' : activeView;
+
+  if (isAdminRoute()) {
+    return (
+      <Suspense
+        fallback={
+          <main className="grid min-h-screen place-items-center bg-[#050506] text-sm text-zinc-400">
+            Yönetim paneli yükleniyor…
+          </main>
+        }
+      >
+        <AdminPortal />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#050506] text-[#ffffff] selection:bg-white/20 selection:text-white font-sans antialiased">
@@ -31,7 +64,7 @@ const MainLayout: React.FC = () => {
       )}
 
       {/* When maintenanceMode is active and user is not admin, show maintenance screen */}
-      {systemSettings.maintenanceMode && activeView !== 'admin' ? (
+      {systemSettings.maintenanceMode ? (
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-xl mx-auto my-auto space-y-6">
           <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-2">
             <ShieldAlert className="w-8 h-8" />
@@ -63,13 +96,13 @@ const MainLayout: React.FC = () => {
           </div>
 
           <div className="pt-2">
-            <button
-              onClick={() => setActiveView('admin')}
+            <a
+              href={getAdminHref()}
               className="btn-linear-secondary px-4 py-2 text-xs font-semibold rounded-lg flex items-center gap-2 cursor-pointer text-zinc-300 hover:text-white"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Yönetici Paneli Girişi</span>
-            </button>
+            </a>
           </div>
         </div>
       ) : (
@@ -77,36 +110,41 @@ const MainLayout: React.FC = () => {
           <Navbar />
 
           <main className="flex-1 bg-[#050506]">
-            {activeView === 'home' && (
+            {publicView === 'home' && (
               <>
-                <Hero />
-                <ServicesSection />
-                <ProjectsSection />
-                <TestimonialsSection />
-                <ProcessSection />
-                <BookingQuoteSection />
+                <Suspense fallback={<div aria-hidden="true" className="min-h-[100svh] bg-[#050506]" />}>
+                  <Hero />
+                </Suspense>
+                <Suspense fallback={<div aria-hidden="true" className="min-h-[60svh] bg-[#050506]" />}>
+                  <ServicesSection />
+                </Suspense>
+                <Suspense fallback={<div aria-hidden="true" className="min-h-[100svh] bg-[#050506]" />}>
+                  <ProjectsSection />
+                </Suspense>
+                <Suspense fallback={<div aria-hidden="true" className="min-h-[80svh] bg-[#050506]" />}>
+                  <TestimonialsSection />
+                </Suspense>
+                <Suspense fallback={<div aria-hidden="true" className="min-h-[60svh] bg-[#050506]" />}>
+                  <BookingQuoteSection />
+                </Suspense>
               </>
             )}
 
-            {activeView === 'booking' && (
+            {publicView === 'booking' && (
               <div className="pt-4 bg-[#050506]">
-                <BookingQuoteSection />
-              </div>
-            )}
-
-            {activeView === 'admin' && (
-              <div className="bg-[#050506]">
-                <AdminDashboard />
+                <Suspense fallback={<div aria-hidden="true" className="min-h-[60svh] bg-[#050506]" />}>
+                  <BookingQuoteSection />
+                </Suspense>
               </div>
             )}
           </main>
         </>
       )}
 
-      {/* Global Modals */}
-      <InvoiceModal />
-      <ClientSurveyModal />
-      <LegalModal />
+      <Suspense fallback={null}>
+        {isSurveyModalOpen && <ClientSurveyModal />}
+        {legalModal?.isOpen && <LegalModal />}
+      </Suspense>
 
       <Footer />
     </div>

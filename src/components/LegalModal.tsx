@@ -10,7 +10,6 @@ import {
   Check,
   Building,
   Calendar,
-  ExternalLink,
 } from 'lucide-react';
 
 export const LegalModal: React.FC = () => {
@@ -56,142 +55,196 @@ export const LegalModal: React.FC = () => {
   };
 
   const content = getContent();
+  const companyName = systemSettings.legalEntityName || 'Lodonsoft Bilişim Teknolojileri A.Ş.';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-[#0a0b0e] border border-white/[0.12] rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative my-8 print:border-none print:shadow-none print:bg-white print:text-black print:p-0 flex flex-col max-h-[90vh]">
-        
-        {/* Header & Close Button */}
-        <div className="flex items-start justify-between pb-5 border-b border-white/[0.08] print:border-neutral-300">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <div className="w-5 h-5 rounded-md bg-white text-black font-bold text-xs flex items-center justify-center">
-                L
-              </div>
-              <span className="text-xs font-mono tracking-wider uppercase text-zinc-400">
-                {systemSettings.legalEntityName || 'Lodonsoft Bilişim Teknolojileri A.Ş.'}
+    <div
+      className="legal-modal-root fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/85 p-2 backdrop-blur-md animate-in fade-in duration-200 sm:p-5"
+      onClick={closeLegalModal}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="legal-modal-title"
+        onClick={(event) => event.stopPropagation()}
+        className="legal-modal-content relative flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden border border-white/[0.12] bg-[#08090d] shadow-[0_40px_140px_-35px_rgba(0,0,0,0.95)] sm:max-h-[min(90dvh,900px)] print:max-h-none print:border-none print:bg-white print:text-black print:shadow-none"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent print:hidden"
+        />
+
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.08] bg-white/[0.015] px-4 py-4 sm:px-7 sm:py-5 print:border-neutral-300 print:bg-white">
+          <div className="min-w-0">
+            <div className="mb-2 flex items-center gap-2.5">
+              <span className="grid h-8 w-8 shrink-0 place-items-center border border-white/[0.12] bg-white/[0.04] text-white print:border-neutral-300 print:text-black">
+                <ShieldCheck className="h-4 w-4" />
               </span>
+              <div className="min-w-0">
+                <div className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#8a8f98]">
+                  Hukuki Bilgilendirme
+                </div>
+                <div className="truncate text-[11px] font-medium text-zinc-300 print:text-black">
+                  {companyName}
+                </div>
+              </div>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white print:text-black tracking-tight">
+            <h2
+              id="legal-modal-title"
+              className="text-lg font-semibold tracking-tight text-white sm:text-2xl print:text-black"
+            >
               {getTitle()}
             </h2>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#8a8f98] mt-2 font-mono">
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-                <span>Yürürlük / Son Güncelleme: {systemSettings.legalLastUpdated || 'Ekim 2026'}</span>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-[#8a8f98] sm:text-[11px]">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" />
+                Yürürlük / Son Güncelleme: {systemSettings.legalLastUpdated || 'Ekim 2026'}
               </span>
-              <span>·</span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Mersis: {systemSettings.mersisNumber || '0609088192300001'}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Mersis: {systemSettings.mersisNumber || '0609088192300001'}
               </span>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={closeLegalModal}
-            className="no-print text-[#8a8f98] hover:text-white p-2 rounded-lg hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+            aria-label="Hukuki pencereyi kapat"
             title="Kapat"
+            className="no-print grid h-9 w-9 shrink-0 place-items-center border border-white/[0.1] text-[#8a8f98] transition hover:border-white/25 hover:bg-white/[0.06] hover:text-white"
           >
-            <X className="w-5 h-5" />
+            <X className="h-4 w-4" />
           </button>
-        </div>
+        </header>
 
-        {/* Tab Selector (no-print) */}
-        <div className="no-print pt-4 pb-2 flex items-center gap-1.5 overflow-x-auto border-b border-white/[0.06]">
+        <div
+          role="group"
+          aria-label="Hukuki belge türü"
+          className="no-print flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.08] bg-[#0a0b0e] px-3 sm:px-5"
+        >
           <button
             type="button"
             onClick={() => openLegalModal('privacy')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+            aria-pressed={activeTab === 'privacy'}
+            className={`relative flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-3 text-[11px] font-semibold transition-colors sm:px-4 sm:text-xs ${
               activeTab === 'privacy'
-                ? 'bg-white text-black shadow-xs'
-                : 'text-[#8a8f98] hover:text-white hover:bg-white/[0.04]'
+                ? 'border-white text-white'
+                : 'border-transparent text-[#8a8f98] hover:text-white'
             }`}
           >
-            <Lock className="w-3.5 h-3.5 text-blue-400" />
+            <Lock className="h-3.5 w-3.5" />
             <span>Gizlilik Politikası</span>
           </button>
 
           <button
             type="button"
             onClick={() => openLegalModal('terms')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+            aria-pressed={activeTab === 'terms'}
+            className={`relative flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-3 text-[11px] font-semibold transition-colors sm:px-4 sm:text-xs ${
               activeTab === 'terms'
-                ? 'bg-white text-black shadow-xs'
-                : 'text-[#8a8f98] hover:text-white hover:bg-white/[0.04]'
+                ? 'border-white text-white'
+                : 'border-transparent text-[#8a8f98] hover:text-white'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 text-purple-400" />
+            <FileText className="h-3.5 w-3.5" />
             <span>Kullanım Koşulları</span>
           </button>
 
           <button
             type="button"
             onClick={() => openLegalModal('kvkk')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+            aria-pressed={activeTab === 'kvkk'}
+            className={`relative flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-3 text-[11px] font-semibold transition-colors sm:px-4 sm:text-xs ${
               activeTab === 'kvkk'
-                ? 'bg-white text-black shadow-xs'
-                : 'text-[#8a8f98] hover:text-white hover:bg-white/[0.04]'
+                ? 'border-white text-white'
+                : 'border-transparent text-[#8a8f98] hover:text-white'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <ShieldCheck className="h-3.5 w-3.5" />
             <span>KVKK Aydınlatma Metni</span>
           </button>
         </div>
 
-        {/* Content Viewer */}
-        <div className="flex-1 overflow-y-auto py-5 pr-2 my-2 text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans space-y-4 whitespace-pre-line selection:bg-white/20">
-          <div className="p-4 rounded-xl bg-[#050506] border border-white/[0.06] text-xs text-[#8a8f98] space-y-1">
-            <div className="flex items-center gap-2 text-white font-medium">
-              <Building className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{systemSettings.companyName || 'Lodonsoft'} Resmi Hukuki Beyanı</span>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-6 print:overflow-visible print:px-0 print:py-0">
+          <div className="grid gap-px border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-2 print:border-neutral-300 print:bg-neutral-200">
+            <div className="min-w-0 bg-[#0a0b0e] p-3.5 print:bg-white">
+              <div className="mb-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#62666d]">
+                Ticari Unvan
+              </div>
+              <div className="break-words text-[11px] font-medium text-zinc-200 print:text-black">
+                {companyName}
+              </div>
             </div>
-            <div>
-              Vergi Dairesi & No: {systemSettings.taxOffice || 'Zincirlikuyu VD'} - {systemSettings.taxNumber || '6090881923'} | Adres: {systemSettings.address || 'Büyükdere Cad. No: 198 Levent / İstanbul'}
+            <div className="min-w-0 bg-[#0a0b0e] p-3.5 print:bg-white">
+              <div className="mb-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#62666d]">
+                Vergi Dairesi / No
+              </div>
+              <div className="break-words text-[11px] font-medium text-zinc-200 print:text-black">
+                {systemSettings.taxOffice || 'Zincirlikuyu VD'} · {systemSettings.taxNumber || '6090881923'}
+              </div>
             </div>
-            <div>
-              İletişim & Tebligat E-Posta: <span className="font-mono text-zinc-300">{systemSettings.supportEmail || 'destek@lodonsoft.com'}</span>
+            <div className="min-w-0 bg-[#0a0b0e] p-3.5 print:bg-white">
+              <div className="mb-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#62666d]">
+                Merkez Adresi
+              </div>
+              <div className="break-words text-[11px] font-medium text-zinc-200 print:text-black">
+                {systemSettings.address || 'Büyükdere Cad. No: 198 Levent / İstanbul'}
+              </div>
+            </div>
+            <div className="min-w-0 bg-[#0a0b0e] p-3.5 print:bg-white">
+              <div className="mb-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#62666d]">
+                İletişim E-postası
+              </div>
+              <div className="break-words text-[11px] font-medium text-zinc-200 print:text-black">
+                {systemSettings.supportEmail || 'destek@lodonsoft.com'}
+              </div>
             </div>
           </div>
 
-          <div className="bg-[#07080a] p-5 sm:p-6 rounded-xl border border-white/[0.08] text-zinc-200 font-mono text-[11px] sm:text-xs leading-6">
-            {content}
+          <div className="mt-5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a8f98] print:text-neutral-600">
+            <Building className="h-3.5 w-3.5" />
+            <span>Resmî Belge Metni</span>
+          </div>
+          <div className="mt-2 border border-white/[0.08] bg-[#07080a] px-4 py-4 text-[13px] leading-7 text-zinc-200 selection:bg-white/20 sm:px-6 sm:py-5 sm:text-sm print:border-neutral-300 print:bg-white print:text-black">
+            <div className="whitespace-pre-line break-words font-sans">{content}</div>
           </div>
         </div>
 
-        {/* Footer Actions (no-print) */}
-        <div className="no-print pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="text-[11px] text-[#62666d]">
+        <footer className="no-print flex shrink-0 flex-col gap-3 border-t border-white/[0.08] bg-[#0a0b0e] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <p className="text-[10px] leading-relaxed text-[#62666d]">
             Bu metinler Lodonsoft Yönetim Paneli üzerinden güncellenmektedir.
-          </div>
+          </p>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={handleCopy}
-              className="btn-linear-secondary px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer text-zinc-300 hover:text-white transition-colors"
+              className="btn-linear-secondary inline-flex h-9 items-center gap-2 rounded-none px-3 text-[11px] font-medium text-zinc-300 transition-colors hover:text-white"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-zinc-400" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copied ? 'Kopyalandı' : 'Metni Kopyala'}</span>
             </button>
 
             <button
+              type="button"
               onClick={handlePrint}
-              className="btn-linear-secondary px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer text-zinc-300 hover:text-white transition-colors"
+              className="btn-linear-secondary inline-flex h-9 items-center gap-2 rounded-none px-3 text-[11px] font-medium text-zinc-300 transition-colors hover:text-white"
             >
-              <Printer className="w-3.5 h-3.5 text-zinc-400" />
+              <Printer className="h-3.5 w-3.5" />
               <span>Yazdır / PDF</span>
             </button>
 
             <button
+              type="button"
               onClick={closeLegalModal}
-              className="btn-linear-primary px-4 py-1.5 rounded-lg font-semibold cursor-pointer"
+              className="btn-linear-primary inline-flex h-9 items-center justify-center rounded-none px-4 text-[11px] font-semibold"
             >
               Kapat
             </button>
           </div>
-        </div>
-
-      </div>
+        </footer>
+      </section>
     </div>
   );
 };

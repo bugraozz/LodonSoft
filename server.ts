@@ -16,6 +16,7 @@ import { invoicesRouter } from './server/routes/invoices';
 import { settingsRouter } from './server/routes/settings';
 import { testimonialsRouter } from './server/routes/testimonials';
 import { initPostgresTables, isPostgresConfigured } from './server/db/postgres';
+import { adminAuthRouter, protectAdminMethods, requireAdmin } from './server/adminAuth';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -48,17 +49,39 @@ async function startServer() {
     });
   });
 
-  app.use('/api/projects', projectsRouter);
-  app.use('/api/portfolio', portfolioRouter);
-  app.use('/api/services', servicesRouter);
-  app.use('/api/appointments', appointmentsRouter);
-  app.use('/api/quotes', quotesRouter);
-  app.use('/api/invoices', invoicesRouter);
-  app.use('/api/settings', settingsRouter);
-  app.use('/api/testimonials', testimonialsRouter);
+  app.use('/api/admin', adminAuthRouter);
+  app.use('/api/projects', requireAdmin, projectsRouter);
+  app.use('/api/portfolio', protectAdminMethods('POST', 'PUT', 'DELETE'), portfolioRouter);
+  app.use('/api/services', protectAdminMethods('POST', 'PUT', 'DELETE'), servicesRouter);
+  app.use('/api/appointments', protectAdminMethods('GET', 'PATCH', 'DELETE'), appointmentsRouter);
+  app.use('/api/quotes', protectAdminMethods('GET', 'PATCH', 'DELETE'), quotesRouter);
+  app.use('/api/invoices', requireAdmin, invoicesRouter);
+  app.use(
+    '/api/settings',
+    (req, res, next) => {
+      if (req.method === 'GET' && req.path === '/public') {
+        next();
+        return;
+      }
+      requireAdmin(req, res, next);
+    },
+    settingsRouter
+  );
+  app.use(
+    '/api/testimonials',
+    (req, res, next) => {
+      if (req.method === 'POST' && req.path !== '/sync-google') {
+        next();
+        return;
+      }
+      protectAdminMethods('POST', 'PATCH', 'DELETE')(req, res, next);
+    },
+    testimonialsRouter
+  );
 
-  // Serve local assets
+  // Serve local assets and 3D models directly
   app.use('/src/assets', express.static(path.resolve(__dirname, 'src', 'assets')));
+  app.use('/models', express.static(path.resolve(__dirname, 'public', 'models')));
 
   // ----------------------------------------------------
   // VITE DEV SERVER OR STATIC PROD SERVE

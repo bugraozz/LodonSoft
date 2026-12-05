@@ -331,6 +331,37 @@
   ],
   "portfolio": [
     {
+      "id": "proj-1796420361223",
+      "title": "Test",
+      "client": "Buğra",
+      "category": "web",
+      "categoryLabel": {
+        "tr": "Web & Bulut Mimarisi",
+        "en": "Web & Cloud Architecture"
+      },
+      "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop",
+      "gallery": [],
+      "year": "2026",
+      "summary": {
+        "tr": "test",
+        "en": "test"
+      },
+      "metrics": {
+        "tr": "Yüksek Performans & Güvenilirlik",
+        "en": "Yüksek Performans & Güvenilirlik"
+      },
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "PostgreSQL"
+      ],
+      "demoUrl": "https://www.buldozer.com",
+      "caseStudy": {
+        "tr": "test",
+        "en": "test"
+      }
+    },
+    {
       "id": "proj-aura-fintech",
       "title": "Aura Fintech – Çok Para Birimli Dijital Varlık Portalı",
       "client": "Aura Capital AG (Zürich)",
@@ -725,7 +756,7 @@
       "timeSlot": "11:00",
       "meetingType": "zoom",
       "notes": "Hasta randevu ve tahlil görüntüleme mobil uygulaması.",
-      "status": "pending",
+      "status": "confirmed",
       "createdAt": "2026-10-09T08:15:00Z"
     },
     {
@@ -790,12 +821,81 @@
         "Mikroservis Mimarisi"
       ],
       "description": "Fintech cüzdan uygulamamızın iOS ve Android sürümlerinin geliştirilmesi ve AWS bulutunda konuşlandırılması.",
-      "status": "reviewed",
+      "status": "accepted",
       "estimatedCost": "₺180.000",
       "createdAt": "2026-10-08T15:45:00Z"
     }
   ],
   "invoices": [
+    {
+      "id": "inv-1796420551966",
+      "invoiceNumber": "LOD-2026-INV-1023",
+      "issueDate": "2026-12-04",
+      "dueDate": "2026-12-18",
+      "status": "pending",
+      "clientName": "Aura Capital AG",
+      "clientCompany": "Aura Capital AG",
+      "clientAddress": "İstanbul, Türkiye",
+      "clientEmail": "billing@auracapital.com",
+      "projectCode": "LOD-2026-01",
+      "items": [
+        {
+          "description": "Aura Fintech – Çok Para Birimli Portalı – Sprint Hakediş Bedeli",
+          "quantity": 1,
+          "unitPrice": 50000,
+          "total": 50000
+        }
+      ],
+      "subtotal": 50000,
+      "taxAmount": 10000,
+      "totalAmount": 60000
+    },
+    {
+      "id": "inv-1796420546225",
+      "invoiceNumber": "LOD-2026-INV-5241",
+      "issueDate": "2026-12-04",
+      "dueDate": "2026-12-18",
+      "status": "pending",
+      "clientName": "Aura Capital AG",
+      "clientCompany": "Aura Capital AG",
+      "clientAddress": "İstanbul, Türkiye",
+      "clientEmail": "billing@auracapital.com",
+      "projectCode": "LOD-2026-01",
+      "items": [
+        {
+          "description": "Aura Fintech – Çok Para Birimli Portalı – Sprint Hakediş Bedeli",
+          "quantity": 1,
+          "unitPrice": 50000,
+          "total": 50000
+        }
+      ],
+      "subtotal": 50000,
+      "taxAmount": 10000,
+      "totalAmount": 60000
+    },
+    {
+      "id": "inv-1796420537997",
+      "invoiceNumber": "LOD-2026-INV-4051",
+      "issueDate": "2026-12-04",
+      "dueDate": "2026-12-18",
+      "status": "pending",
+      "clientName": "Aura Capital AG",
+      "clientCompany": "Aura Capital AG",
+      "clientAddress": "İstanbul, Türkiye",
+      "clientEmail": "billing@auracapital.com",
+      "projectCode": "LOD-2026-01",
+      "items": [
+        {
+          "description": "Aura Fintech – Çok Para Birimli Portalı – Sprint Hakediş Bedeli",
+          "quantity": 1,
+          "unitPrice": 50000,
+          "total": 50000
+        }
+      ],
+      "subtotal": 50000,
+      "taxAmount": 10000,
+      "totalAmount": 60000
+    },
     {
       "id": "inv-1795021501838",
       "invoiceNumber": "LOD-2026-INV-4011",

@@ -1,4 +1,3 @@
-export type Language = 'tr' | 'en';
 export type Theme = 'dark' | 'light';
 
 export type ServiceCategory = 'web' | 'mobile' | 'cloud' | 'enterprise' | 'uiux' | 'ai';
@@ -23,6 +22,7 @@ export interface ProjectItem {
   category: ServiceCategory;
   categoryLabel: { tr: string; en: string };
   image: string;
+  gallery?: string[];
   summary: { tr: string; en: string };
   metrics: { tr: string; en: string };
   technologies: string[];
@@ -141,23 +141,69 @@ export type InvoiceStatus = 'paid' | 'pending' | 'overdue' | 'cancelled';
 export interface InvoiceItem {
   description: string;
   quantity: number;
+  unit?: string;
   unitPrice: number;
+  taxRate?: number;
+  discountRate?: number;
+  taxAmount?: number;
   total: number;
+}
+
+export interface InvoiceDraft {
+  invoiceNumber: string;
+  projectCode?: string;
+  sellerName: string;
+  sellerTaxNumber: string;
+  sellerTaxOffice: string;
+  sellerMersisNumber?: string;
+  sellerAddress: string;
+  sellerEmail: string;
+  sellerPhone: string;
+  clientName: string;
+  clientCompany: string;
+  clientTaxNo: string;
+  clientTaxOffice: string;
+  clientAddress: string;
+  clientEmail: string;
+  clientPhone: string;
+  issueDate: string;
+  dueDate: string;
+  serviceDate?: string;
+  currency: 'TRY' | 'USD' | 'EUR' | 'GBP';
+  paymentTerms?: string;
+  paymentDetails?: string;
+  notes?: string;
+  items: InvoiceItem[];
 }
 
 export interface Invoice {
   id: string;
   invoiceNumber: string;
   projectCode?: string;
+  sellerName?: string;
+  sellerTaxNumber?: string;
+  sellerTaxOffice?: string;
+  sellerMersisNumber?: string;
+  sellerAddress?: string;
+  sellerEmail?: string;
+  sellerPhone?: string;
   clientName: string;
   clientCompany: string;
   clientTaxNo?: string;
+  clientTaxOffice?: string;
+  clientPhone?: string;
   clientAddress: string;
   clientEmail: string;
   issueDate: string;
   dueDate: string;
+  serviceDate?: string;
+  currency?: 'TRY' | 'USD' | 'EUR' | 'GBP';
+  paymentTerms?: string;
+  paymentDetails?: string;
+  notes?: string;
   items: InvoiceItem[];
   subtotal: number;
+  discountAmount?: number;
   taxRate: number; // e.g. 20 for 20%
   taxAmount: number;
   totalAmount: number;

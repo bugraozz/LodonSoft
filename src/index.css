@@ -1,4 +1,12 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+#booking .rounded-xl,
+#booking .rounded-2xl,
+#booking .rounded-lg,
+#booking .rounded-full {
+  border-radius: 0 !important;
+}
 
 @layer base {
   :root {
@@ -40,6 +48,10 @@
     --ring: 240 4.9% 83.9%;
   }
 
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
   body {
     background-color: #050506;
     color: #ffffff;
@@ -47,7 +59,7 @@
     letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -252,14 +264,109 @@
   background: #272930;
 }
 
-/* Print Rules */
+@page {
+  size: A4;
+  margin: 0;
+}
+
 @media print {
   .no-print {
     display: none !important;
   }
+
+  html,
   body {
-    background-color: white !important;
-    color: black !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .invoice-modal-root,
+  .invoice-modal-root * {
+    visibility: visible !important;
+  }
+
+  .legal-modal-root,
+  .legal-modal-root * {
+    visibility: visible !important;
+  }
+
+  .legal-modal-root {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    padding: 14mm !important;
+    overflow: visible !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .legal-modal-content {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #14171d !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .invoice-modal-root {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .invoice-modal-content {
+    width: 210mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  .invoice-paper {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    padding: 18mm !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #14171d !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .invoice-paper table,
+  .invoice-paper tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .invoice-paper th,
+  .invoice-paper td {
+    color: #24272c !important;
   }
 }
 

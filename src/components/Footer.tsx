@@ -35,18 +35,6 @@ export const Footer: React.FC = () => {
               Yüksek performanslı yazılım mimarileri, bulut altyapıları ve kurumsal ölçekte modern dijital ürünler geliştiren teknoloji stüdyosu.
             </p>
           </div>
-
-          {/* Merkez */}
-          <div className="md:col-span-4 space-y-3">
-            <h4 className="text-sm font-semibold tracking-wider text-white uppercase font-sans">
-              Merkez
-            </h4>
-            <div className="text-sm text-neutral-400 leading-relaxed space-y-1">
-              <p className="text-white font-medium">{companyName}</p>
-              <p>{address}</p>
-            </div>
-          </div>
-
           {/* İletişim */}
           <div className="md:col-span-3 space-y-3">
             <h4 className="text-sm font-semibold tracking-wider text-white uppercase font-sans">
