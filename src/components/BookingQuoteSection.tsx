@@ -138,7 +138,7 @@ export const BookingQuoteSection: React.FC = () => {
   };
 
   return (
-    <section id="booking" className="relative isolate overflow-hidden py-24 bg-[#050506] border-b border-white/[0.08]">
+    <section id="booking" className="relative isolate overflow-hidden py-24 bg-[#0d1025]">
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 opacity-25">
         <LogoBurst
           tentacleCount={180}

@@ -1,0 +1,256 @@
+@font-face {
+  font-family: Nunito;
+  src: url('https://assets.21st.dev/42nd/studio/d9f4d2647b70505480d12d36ff8a155fbe556a53c0b10fe1760a4284f5cf3522/assets/nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+@keyframes sparkle {
+  0% { opacity: 0; transform: scale(.5) rotate(0); }
+  100% { opacity: 1; transform: scale(1) rotate(360deg); }
+}
+
+@keyframes syncMediaMotion {
+  0% { transform: scale(1.08) translate3d(-1.5%, -1.5%, 0); }
+  50% { transform: scale(1.12) translate3d(1.5%, 0.5%, 0); }
+  100% { transform: scale(1.08) translate3d(-0.5%, 1.5%, 0); }
+}
+
+@scope (.component-workshop-hero-root) {
+  :where(ol, ul, menu) {
+    list-style: revert;
+    margin: revert;
+    padding: revert;
+  }
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-size: revert;
+    font-weight: revert;
+    margin: revert;
+  }
+  :where(p, figure, blockquote, dl, dd) {
+    margin: revert;
+  }
+  :where(img, svg, video) {
+    display: revert;
+    max-width: revert;
+    height: revert;
+    vertical-align: revert;
+  }
+
+  * { box-sizing: border-box; }
+  :scope {
+    display: block;
+    isolation: isolate;
+    font-family: Nunito, Arial, sans-serif;
+    line-height: normal;
+    letter-spacing: normal;
+    background: #0d1025;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #1ea7fd; outline-offset: 4px; }
+  #hero { position: relative; overflow: hidden; padding-bottom: 64px; }
+  #hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 360px;
+    background: linear-gradient(to bottom, rgba(13, 16, 37, 0) 0%, rgba(13, 16, 37, 0.72) 55%, #0d1025 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .background { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .background > div {
+    position: absolute;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side at 50% 50%, rgba(255,71,133,1), rgba(255,71,133,0)), url('https://assets.21st.dev/42nd/studio/d9f4d2647b70505480d12d36ff8a155fbe556a53c0b10fe1760a4284f5cf3522/assets/texture.svg');
+  }
+  .background > div:nth-child(1) { width: 1400px; height: 1400px; left: -20%; top: -793px; z-index: 2; }
+  .background > div:nth-child(2) {
+    width: 900px; height: 900px; left: 34%; top: -493px; opacity: .8;
+    background-image: radial-gradient(closest-side, rgba(252,81,31,1), rgba(252,81,31,0)), url('https://assets.21st.dev/42nd/studio/d9f4d2647b70505480d12d36ff8a155fbe556a53c0b10fe1760a4284f5cf3522/assets/texture.svg');
+  }
+  .background > div:nth-child(3) {
+    width: 1400px; height: 1400px; right: -16%; top: 187px; opacity: .9;
+    background-image: radial-gradient(closest-side, rgba(71,145,255,1), rgba(252,81,31,0)), url('https://assets.21st.dev/42nd/studio/d9f4d2647b70505480d12d36ff8a155fbe556a53c0b10fe1760a4284f5cf3522/assets/texture.svg');
+  }
+  .hero-content { position: relative; max-width: 1600px; margin: auto; padding: 156px 32px 0; z-index: 3; }
+
+  .hero-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; border: 1px solid transparent;
+    background: linear-gradient(110deg, #48253c, #1b2948) padding-box, linear-gradient(110deg, #ff80bd, #5ba1ff) border-box;
+    border-radius: 30px; padding: 6px 12px; font-size: 12px; line-height: 16px; margin-bottom: 28px;
+  }
+  .badge:hover { filter: brightness(1.2); }
+  h1 { font-size: 56px; line-height: 70px; margin: 0; font-weight: 700; max-width: 960px; }
+  .intro-copy { font-size: 16px; line-height: 28px; max-width: 620px; margin: 16px auto 36px; text-align: center; color: #e2e8f0; }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .hero-square-btn {
+    border-radius: 0 !important;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 44px;
+    flex-wrap: wrap;
+  }
+
+  .stat { font-size: 16px; min-width: 122px; text-align: center; }
+  .stat small { display: block; font-size: 13px; color: #ffffff99; margin-top: 2px; }
+  .version { display: inline-flex; align-items: flex-end; gap: 10px; color: #ffffff99; font-size: 14px; }
+  .version strong { font-size: 40px; line-height: 36px; color: #fff; position: relative; }
+  .stars { position: absolute; inset: 0; }
+  .stars i { position: absolute; font-size: 12px; font-style: normal; animation: sparkle 2s ease infinite; top: -12px; left: -30px; }
+  .stars i:nth-child(2) { font-size: 7px; top: -20px; left: -12px; }
+  .stars i:nth-child(3) { top: -30px; left: 20px; }
+  .stars i:nth-child(4) { font-size: 7px; top: 20px; left: 46px; }
+
+  .browser-bar {
+    height: 36px; border: 1px solid #ffffff4d; border-bottom: 0; border-radius: 6px 6px 0 0;
+    background: #ffffff33; display: flex; align-items: center; font-size: 13px;
+    backdrop-filter: blur(12px);
+  }
+  .browser-bar > div { flex: 1; display: flex; gap: 8px; align-items: center; padding-left: 16px; min-width: 0; }
+  .browser-bar > div:last-child { padding-left: 0; }
+  .browser-bar i { width: 10px; height: 10px; background: #ff4747; border-radius: 50%; flex-shrink: 0; }
+  .browser-bar i:nth-child(2) { background: #ffbe00; }
+  .browser-bar i:nth-child(3) { background: #1cc863; }
+  .browser-bar div span { margin-left: 16px; font-size: 20px; word-spacing: 5px; font-weight: 200; white-space: nowrap; }
+  .browser-bar > span { width: 208px; height: 24px; text-align: center; background: #ffffff33; border-radius: 4px; line-height: 24px; flex-shrink: 0; }
+
+  .workshop {
+    position: relative;
+    height: 720px;
+    display: flex;
+    background: #090c1c;
+    color: #fff;
+    border: 1px solid #ffffff4d;
+    border-top: 0;
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+  }
+
+  .workshop-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #070a18;
+  }
+
+  .desktop-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .stage-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .sync-motion-media {
+    animation: syncMediaMotion 14s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .desktop-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 58%, rgba(7, 10, 24, 0.45) 100%),
+      radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04), transparent 60%);
+  }
+
+  .phone-iphone {
+    position: absolute;
+    right: 36px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 280px;
+    aspect-ratio: 1 / 2;
+    z-index: 4;
+    filter: drop-shadow(0 28px 56px rgba(0, 0, 0, 0.78));
+  }
+
+  .phone-screen-layer {
+    position: absolute;
+    left: 4.5%;
+    top: 2.375%;
+    width: 91%;
+    height: 95.25%;
+    border-radius: 14.8% / 7.1%;
+    overflow: hidden;
+    background: #070a18;
+    z-index: 1;
+  }
+
+  .phone-svg {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: auto;
+    color: transparent;
+    pointer-events: none;
+  }
+
+  @media (max-width: 1100px) {
+    h1 { font-size: 48px; line-height: 58px; }
+    .stat { display: none; }
+    .workshop { height: 560px; }
+    .phone-iphone {
+      right: 24px;
+      width: 220px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    #hero { padding-bottom: 40px; }
+    .hero-content { padding: 64px 16px 0; }
+    h1 { font-size: 36px; line-height: 44px; }
+    .intro-copy { margin-bottom: 28px; }
+    .cta-row { margin-bottom: 24px; }
+    .hero-meta { margin-bottom: 32px; gap: 20px; }
+    .version { display: none; }
+    .browser-bar { height: 32px; font-size: 11px; }
+    .browser-bar > div { padding-left: 10px; gap: 5px; }
+    .browser-bar i { width: 8px; height: 8px; }
+    .browser-bar div span { margin-left: 8px; font-size: 14px; word-spacing: 2px; }
+    .browser-bar > span { width: 136px; height: 20px; line-height: 20px; font-size: 11px; }
+    .workshop { height: 400px; }
+    .phone-iphone {
+      right: 14px;
+      top: 50%;
+      width: 146px;
+    }
+  }
+}

@@ -52,7 +52,7 @@ export type ProjectDeckProps = {
 
 export function ProjectDeck({
   projects,
-  ground = '#050506',
+  ground = '#0d1025',
   className,
   children,
   onSelect,
@@ -281,7 +281,7 @@ function Card({
             ? 'rounded-none border-0'
             : 'rounded-none border border-white/[0.12] shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95)]'
         )}
-        style={{ background: ground === '#050506' ? '#08090d' : ground }}
+        style={{ background: '#08090d' }}
       >
         {/* Split project card: editorial copy on the left, project visual on the right */}
         <div

@@ -29,7 +29,7 @@ export const ProjectsSection: React.FC = () => {
   }));
 
   return (
-    <section id="projects" className="relative bg-[#050506] pt-24 sm:pt-28">
+    <section id="projects" className="relative bg-[#0d1025] pt-24 sm:pt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -59,7 +59,7 @@ export const ProjectsSection: React.FC = () => {
       {/* Full-screen, scroll-dealt project deck */}
       <ProjectDeck
         projects={deckProjects}
-        ground="#050506"
+        ground="#0d1025"
         className="mt-8"
         onMobileActiveChange={setIsMobileDeckActive}
         onSelect={(project) =>

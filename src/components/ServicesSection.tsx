@@ -29,7 +29,7 @@ export const ServicesSection: React.FC = () => {
   };
 
   return (
-    <section id="services" className="relative bg-[#050506] py-24 sm:py-32">
+    <section id="services" className="relative bg-[#0d1025] py-24 sm:py-32">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Section Header (Linear style) */}
         <motion.div

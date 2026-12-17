@@ -43,7 +43,7 @@ export const Navbar: React.FC = () => {
           : 'translate-y-0 opacity-100'
       } ${
         isScrolled
-          ? 'bg-[#050506]/85 backdrop-blur-xl border-b border-white/[0.07] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
+          ? 'bg-[#0d1025]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
           : 'bg-transparent border-b border-transparent'
       }`}
     >
@@ -62,7 +62,7 @@ export const Navbar: React.FC = () => {
           </button>
 
           {/* Zone 2: 4–5 clean single-line text navigation links */}
-          <nav className="hidden md:flex items-center gap-6 text-xs sm:text-sm font-medium text-[#8a8f98]">
+          <nav className="hidden md:flex items-center gap-10 lg:gap-14 text-xs sm:text-sm font-medium text-[#c4cad4]">
             <button
               onClick={() => handleNavClick('home', 'services')}
               className="hover:text-[#f7f8f8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
