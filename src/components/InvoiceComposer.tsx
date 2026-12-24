@@ -30,9 +30,9 @@ const formatMoney = (value: number, currency: InvoiceDraft['currency']) =>
   new Intl.NumberFormat('tr-TR', { style: 'currency', currency }).format(value);
 
 const inputClass =
-  'w-full rounded-xl border border-white/[0.1] bg-[#08090d] px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-sky-300/40 focus:ring-2 focus:ring-sky-300/[0.08]';
+  'w-full rounded-none border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] px-3 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] outline-none transition focus:border-white/[0.32]';
 
-const labelClass = 'mb-1.5 block text-xs font-medium text-zinc-300';
+const labelClass = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#8a8f98]';
 
 export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onClose, onSave }) => {
   const today = getLocalDate(new Date());
@@ -155,31 +155,31 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#050506]/95 p-3 text-white backdrop-blur-xl sm:p-6">
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#0d1025]/95 p-3 text-white backdrop-blur-2xl sm:p-6">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-5 flex items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+        <header className="mb-5 flex items-center justify-between gap-4 border-b border-white/[0.12] pb-5">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-xl border border-sky-300/20 bg-sky-300/[0.08] text-sky-200">
-              <FileText className="h-5 w-5" />
+            <div className="grid h-11 w-11 place-items-center rounded-none border border-white/[0.14] bg-white/[0.06] text-white">
+              <FileText className="h-5 w-5 text-[#ef223a]" />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-sky-200/70">
+              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#8a8f98]">
                 Finans · Yeni belge
               </div>
-              <h2 className="mt-0.5 text-xl font-semibold tracking-tight sm:text-2xl">Fatura oluştur</h2>
+              <h2 className="mt-0.5 text-xl font-bold tracking-tight text-[#f7f8f8] sm:text-2xl">Fatura oluştur</h2>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/[0.1] bg-white/[0.04] p-2 text-zinc-300 transition hover:bg-white/[0.09] hover:text-white"
+            className="rounded-none border border-white/[0.14] bg-white/[0.05] p-2 text-[#c4cad4] transition hover:bg-white/[0.10] hover:text-white cursor-pointer"
             aria-label="Fatura formunu kapat"
           >
             <X className="h-5 w-5" />
           </button>
         </header>
 
-        <div role="note" className="mb-5 flex gap-3 rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-4 text-xs leading-relaxed text-amber-100/85">
+        <div role="note" className="mb-5 flex gap-3 rounded-none border border-amber-300/25 bg-amber-300/[0.06] backdrop-blur-xl p-4 text-xs leading-relaxed text-amber-100/85">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
           <p>
             Bu panel fatura kaydını ve yazdırılabilir önizlemeyi oluşturur; GİB&apos;e e-Fatura veya
@@ -190,13 +190,13 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-5">
-            <section className="rounded-2xl border border-white/[0.08] bg-[#0a0b0f] p-4 sm:p-6">
+            <section className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-4 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold">Belge bilgileri</h3>
-                  <p className="mt-1 text-xs text-zinc-500">Seri/sıra, tarih ve ödeme vadesi</p>
+                  <h3 className="text-sm font-bold tracking-tight text-[#f7f8f8]">Belge bilgileri</h3>
+                  <p className="mt-1 text-xs text-[#8a8f98]">Seri/sıra, tarih ve ödeme vadesi</p>
                 </div>
-                <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] uppercase tracking-wider text-zinc-400">
+                <span className="rounded-none border border-white/[0.14] bg-white/[0.05] px-2.5 py-1 text-[10px] font-mono uppercase tracking-[0.14em] text-[#c4cad4]">
                   Satış faturası
                 </span>
               </div>
@@ -220,10 +220,10 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
                 <label>
                   <span className={labelClass}>Para birimi</span>
                   <select value={currency} onChange={(e) => setCurrency(e.target.value as InvoiceDraft['currency'])} className={inputClass}>
-                    <option value="TRY">TRY · Türk lirası</option>
-                    <option value="USD">USD · ABD doları</option>
-                    <option value="EUR">EUR · Euro</option>
-                    <option value="GBP">GBP · İngiliz sterlini</option>
+                    <option value="TRY" className="bg-[#0d1025] text-white">TRY · Türk lirası</option>
+                    <option value="USD" className="bg-[#0d1025] text-white">USD · ABD doları</option>
+                    <option value="EUR" className="bg-[#0d1025] text-white">EUR · Euro</option>
+                    <option value="GBP" className="bg-[#0d1025] text-white">GBP · İngiliz sterlini</option>
                   </select>
                 </label>
                 <label>
@@ -233,10 +233,10 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
               </div>
             </section>
 
-            <section className="rounded-2xl border border-white/[0.08] bg-[#0a0b0f] p-4 sm:p-6">
+            <section className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-4 sm:p-6">
               <div className="mb-4">
-                <h3 className="text-sm font-semibold">Satıcı / hizmet sağlayıcı</h3>
-                <p className="mt-1 text-xs text-zinc-500">Şirket kayıtlarından ön doldurulur; belgeye özel düzenlenebilir.</p>
+                <h3 className="text-sm font-bold tracking-tight text-[#f7f8f8]">Satıcı / hizmet sağlayıcı</h3>
+                <p className="mt-1 text-xs text-[#8a8f98]">Şirket kayıtlarından ön doldurulur; belgeye özel düzenlenebilir.</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="sm:col-span-2">
@@ -270,10 +270,10 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
               </div>
             </section>
 
-            <section className="rounded-2xl border border-white/[0.08] bg-[#0a0b0f] p-4 sm:p-6">
+            <section className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-4 sm:p-6">
               <div className="mb-4">
-                <h3 className="text-sm font-semibold">Alıcı / müşteri</h3>
-                <p className="mt-1 text-xs text-zinc-500">Faturanın kesileceği kişi veya kurumun bilgileri</p>
+                <h3 className="text-sm font-bold tracking-tight text-[#f7f8f8]">Alıcı / müşteri</h3>
+                <p className="mt-1 text-xs text-[#8a8f98]">Faturanın kesileceği kişi veya kurumun bilgileri</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label>
@@ -307,11 +307,11 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
               </div>
             </section>
 
-            <section className="rounded-2xl border border-white/[0.08] bg-[#0a0b0f] p-4 sm:p-6">
+            <section className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-4 sm:p-6">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold">Mal / hizmet kalemleri</h3>
-                  <p className="mt-1 text-xs text-zinc-500">Her satırda miktar, birim fiyat, indirim ve KDV oranı</p>
+                  <h3 className="text-sm font-bold tracking-tight text-[#f7f8f8]">Mal / hizmet kalemleri</h3>
+                  <p className="mt-1 text-xs text-[#8a8f98]">Her satırda miktar, birim fiyat, indirim ve KDV oranı</p>
                 </div>
                 <button
                   type="button"
@@ -323,7 +323,7 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
                     taxRate: String(settings.defaultTaxRate ?? 20),
                     discountRate: '0',
                   }])}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-2 text-xs font-medium text-white transition hover:bg-white/[0.09]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-white/[0.14] bg-white/[0.05] px-3 py-2 text-xs font-medium text-white transition hover:bg-white/[0.10] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" /> Kalem ekle
                 </button>
@@ -335,14 +335,14 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
                   const discountRate = Number(item.discountRate) || 0;
                   const net = roundMoney(quantity * unitPrice * (1 - discountRate / 100));
                   return (
-                    <div key={index} className="rounded-xl border border-white/[0.07] bg-[#08090d] p-3 sm:p-4">
+                    <div key={index} className="rounded-none border border-white/[0.10] bg-white/[0.03] p-3 sm:p-4">
                       <div className="mb-3 flex items-center justify-between">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Kalem {String(index + 1).padStart(2, '0')}</span>
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-[#8a8f98]">Kalem {String(index + 1).padStart(2, '0')}</span>
                         {items.length > 1 && (
                           <button
                             type="button"
                             onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                            className="rounded-md p-1.5 text-zinc-500 transition hover:bg-red-400/10 hover:text-red-300"
+                            className="rounded-none p-1.5 text-[#8a8f98] transition hover:bg-[#ef223a]/15 hover:text-red-300 cursor-pointer"
                             aria-label={`Kalem ${index + 1} sil`}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -385,8 +385,8 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
               </div>
             </section>
 
-            <section className="rounded-2xl border border-white/[0.08] bg-[#0a0b0f] p-4 sm:p-6">
-              <h3 className="mb-4 text-sm font-semibold">Ödeme ve açıklama</h3>
+            <section className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] p-4 sm:p-6">
+              <h3 className="mb-4 text-sm font-bold tracking-tight text-[#f7f8f8]">Ödeme ve açıklama</h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label>
                   <span className={labelClass}>Ödeme koşulu</span>
@@ -404,44 +404,44 @@ export const InvoiceComposer: React.FC<InvoiceComposerProps> = ({ settings, onCl
             </section>
 
             {errorMessage && (
-              <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-400/[0.06] p-3 text-sm text-red-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div role="alert" className="flex items-start gap-2 rounded-none border border-[#ef223a]/35 bg-[#ef223a]/10 p-3 text-sm text-red-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ef223a]" />
                 <span>{errorMessage}</span>
               </div>
             )}
           </div>
 
           <aside className="space-y-4 xl:sticky xl:top-5">
-            <div className="rounded-2xl border border-sky-300/20 bg-gradient-to-br from-sky-300/[0.08] to-violet-300/[0.03] p-5">
-              <p className="text-[10px] font-mono uppercase tracking-[0.17em] text-sky-100/70">Canlı hesap özeti</p>
+            <div className="rounded-none border border-white/[0.16] bg-white/[0.05] backdrop-blur-2xl shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] p-5">
+              <p className="text-[10px] font-mono uppercase tracking-[0.17em] text-[#8a8f98]">Canlı hesap özeti</p>
               <div className="mt-5 space-y-3 text-sm">
-                <div className="flex justify-between gap-3 text-zinc-400">
-                  <span>Ara toplam</span><span className="font-mono text-zinc-200">{formatMoney(totals.subtotal, currency)}</span>
+                <div className="flex justify-between gap-3 text-[#8a8f98]">
+                  <span>Ara toplam</span><span className="font-mono text-[#f7f8f8]">{formatMoney(totals.subtotal, currency)}</span>
                 </div>
-                <div className="flex justify-between gap-3 text-zinc-400">
-                  <span>İndirim</span><span className="font-mono text-zinc-200">−{formatMoney(totals.discount, currency)}</span>
+                <div className="flex justify-between gap-3 text-[#8a8f98]">
+                  <span>İndirim</span><span className="font-mono text-[#f7f8f8]">−{formatMoney(totals.discount, currency)}</span>
                 </div>
-                <div className="flex justify-between gap-3 text-zinc-400">
-                  <span>KDV toplamı</span><span className="font-mono text-zinc-200">{formatMoney(totals.tax, currency)}</span>
+                <div className="flex justify-between gap-3 text-[#8a8f98]">
+                  <span>KDV toplamı</span><span className="font-mono text-[#f7f8f8]">{formatMoney(totals.tax, currency)}</span>
                 </div>
-                <div className="border-t border-white/[0.1] pt-4">
-                  <div className="text-xs text-zinc-400">Genel toplam</div>
-                  <div className="mt-1 text-2xl font-semibold tracking-tight text-white">{formatMoney(totals.total, currency)}</div>
+                <div className="border-t border-white/[0.12] pt-4">
+                  <div className="text-xs text-[#8a8f98]">Genel toplam</div>
+                  <div className="mt-1 text-2xl font-bold tracking-tight text-white">{formatMoney(totals.total, currency)}</div>
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-wait disabled:opacity-60"
+                className="btn-linear-primary mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-none px-4 py-3 text-sm font-semibold disabled:cursor-wait disabled:opacity-60"
               >
                 <FileText className="h-4 w-4" />
                 {isSaving ? 'Kaydediliyor…' : 'Faturayı kaydet ve önizle'}
               </button>
-              <button type="button" onClick={onClose} className="mt-2 w-full rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.04] hover:text-white">
+              <button type="button" onClick={onClose} className="mt-2 w-full rounded-none border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-xs font-medium text-[#c4cad4] transition hover:bg-white/[0.08] hover:text-white cursor-pointer">
                 Vazgeç
               </button>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-[#0a0b0f] p-4 text-xs leading-relaxed text-zinc-500">
+            <div className="rounded-none border border-white/[0.12] bg-white/[0.04] backdrop-blur-xl p-4 text-xs leading-relaxed text-[#8a8f98]">
               Fatura düzenleme kaydı belge numarası, alıcı/satıcı bilgileri, teslim tarihi, kalemler, vergi ve ödeme notlarını saklar. Göndermeden önce bilgileri kontrol edin.
             </div>
           </aside>

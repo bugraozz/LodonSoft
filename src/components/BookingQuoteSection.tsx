@@ -139,7 +139,7 @@ export const BookingQuoteSection: React.FC = () => {
 
   return (
     <section id="booking" className="relative isolate overflow-hidden py-24 bg-[#0d1025]">
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 opacity-25">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 opacity-30">
         <LogoBurst
           tentacleCount={180}
           color="#f5f1f0"
@@ -174,14 +174,14 @@ export const BookingQuoteSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="flex items-center gap-1.5 p-1 bg-[#0a0b0e] border border-white/[0.10] rounded-none max-w-md mb-8"
+          className="flex items-center gap-1.5 p-1 bg-white/[0.05] backdrop-blur-xl border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] rounded-none max-w-md mb-8"
         >
           <button
             onClick={() => setActiveTab('appointment')}
             className={`flex-1 py-2 px-4 text-xs sm:text-sm font-medium rounded-none transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'appointment'
                 ? 'bg-white text-black shadow-xs'
-                : 'text-[#8a8f98] hover:text-white'
+                : 'text-[#b4bcc8] hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             <Calendar className="w-4 h-4" />
@@ -192,7 +192,7 @@ export const BookingQuoteSection: React.FC = () => {
             className={`flex-1 py-2 px-4 text-xs sm:text-sm font-medium rounded-none transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeTab === 'quote'
                 ? 'bg-white text-black shadow-xs'
-                : 'text-[#8a8f98] hover:text-white'
+                : 'text-[#b4bcc8] hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -200,13 +200,13 @@ export const BookingQuoteSection: React.FC = () => {
           </button>
         </motion.div>
 
-        {/* Form Container with Linear Card Frame */}
+        {/* Form Container with Glassmorphism Frame */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="border border-white/[0.12] bg-[#0a0b0e] rounded-none p-6 sm:p-10 shadow-[0_30px_80px_-35px_rgba(0,0,0,0.95)] max-w-7xl"
+          className="border border-white/[0.16] bg-white/[0.05] backdrop-blur-2xl rounded-none p-6 sm:p-10 shadow-[0_30px_80px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] max-w-7xl"
         >
           {activeTab === 'appointment' ? (
             /* ================= APPOINTMENT SCHEDULER ================= */
@@ -220,10 +220,10 @@ export const BookingQuoteSection: React.FC = () => {
                   <select
                     value={aptService}
                     onChange={(e) => setAptService(e.target.value)}
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25] cursor-pointer"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer"
                   >
                     {services.map((s) => (
-                      <option key={s.id} value={s.id} className="bg-[#050506] text-white">
+                      <option key={s.id} value={s.id} className="bg-[#0d1025] text-white">
                         {s.number}. {s.title.tr} ({s.startingPrice})
                       </option>
                     ))}
@@ -242,7 +242,7 @@ export const BookingQuoteSection: React.FC = () => {
                       className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         aptChannel === 'google_meet'
                           ? 'bg-white text-black border-white'
-                          : 'bg-[#050506] border-white/[0.08] text-[#8a8f98] hover:text-white'
+                          : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
                       <Video className="w-4 h-4" />
@@ -254,7 +254,7 @@ export const BookingQuoteSection: React.FC = () => {
                       className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         aptChannel === 'zoom'
                           ? 'bg-white text-black border-white'
-                          : 'bg-[#050506] border-white/[0.08] text-[#8a8f98] hover:text-white'
+                          : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
                       <Video className="w-4 h-4" />
@@ -266,7 +266,7 @@ export const BookingQuoteSection: React.FC = () => {
                       className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         aptChannel === 'office'
                           ? 'bg-white text-black border-white'
-                          : 'bg-[#050506] border-white/[0.08] text-[#8a8f98] hover:text-white'
+                          : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
                       <Users className="w-4 h-4" />
@@ -284,7 +284,7 @@ export const BookingQuoteSection: React.FC = () => {
                     type="date"
                     value={aptDate}
                     onChange={(e) => setAptDate(e.target.value)}
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25] cursor-pointer font-mono"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer font-mono"
                   />
                 </div>
 
@@ -302,7 +302,7 @@ export const BookingQuoteSection: React.FC = () => {
                         className={`py-2 text-xs font-mono font-medium rounded-lg border transition-colors cursor-pointer ${
                           aptTime === slot
                             ? 'bg-white text-black border-white'
-                            : 'bg-[#050506] border-white/[0.08] text-[#8a8f98] hover:text-white'
+                            : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                         }`}
                       >
                         {slot}
@@ -313,7 +313,7 @@ export const BookingQuoteSection: React.FC = () => {
               </div>
 
               {/* Contact Details */}
-              <div className="pt-4 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="pt-4 border-t border-white/[0.12] grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.nameLabel} *
@@ -324,7 +324,7 @@ export const BookingQuoteSection: React.FC = () => {
                     value={aptName}
                     onChange={(e) => setAptName(e.target.value)}
                     placeholder="Adınız Soyadınız"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
                 <div>
@@ -336,7 +336,7 @@ export const BookingQuoteSection: React.FC = () => {
                     value={aptCompany}
                     onChange={(e) => setAptCompany(e.target.value)}
                     placeholder="Şirket / Kuruluş"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
                 <div>
@@ -349,7 +349,7 @@ export const BookingQuoteSection: React.FC = () => {
                     value={aptEmail}
                     onChange={(e) => setAptEmail(e.target.value)}
                     placeholder="ornek@sirket.com"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
                 <div>
@@ -362,7 +362,7 @@ export const BookingQuoteSection: React.FC = () => {
                     value={aptPhone}
                     onChange={(e) => setAptPhone(e.target.value)}
                     placeholder="+90 5XX XXX XX XX"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
               </div>
@@ -377,12 +377,12 @@ export const BookingQuoteSection: React.FC = () => {
                   value={aptNotes}
                   onChange={(e) => setAptNotes(e.target.value)}
                   placeholder={t.booking.notesPlaceholder}
-                  className="w-full bg-[#050506] border border-white/[0.08] rounded-xl p-3 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                  className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl p-3 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                 ></textarea>
               </div>
 
               {systemSettings.requireNdaBeforeDiscovery && (
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.02] border border-white/[0.08] cursor-pointer text-xs text-zinc-300">
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.04] border border-white/[0.12] cursor-pointer text-xs text-zinc-300">
                   <input
                     type="checkbox"
                     required
@@ -443,8 +443,8 @@ export const BookingQuoteSection: React.FC = () => {
                       onClick={() => handleToggleService(s.id)}
                       className={`p-3 rounded-xl border text-left text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
                         quoteServices.includes(s.id)
-                          ? 'bg-white/[0.08] border-white text-white'
-                          : 'bg-[#050506] border-white/[0.08] text-[#8a8f98] hover:text-white'
+                          ? 'bg-white/[0.14] border-white/70 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                          : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
                       <span className="truncate">{s.title.tr}</span>
@@ -465,12 +465,12 @@ export const BookingQuoteSection: React.FC = () => {
                   <select
                     value={quoteBudget}
                     onChange={(e) => setQuoteBudget(e.target.value)}
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25] cursor-pointer"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer"
                   >
-                    <option value="₺40.000 - ₺75.000">₺40.000 - ₺75.000</option>
-                    <option value="₺75.000 - ₺150.000">₺75.000 - ₺150.000 (Önerilen MVP)</option>
-                    <option value="₺150.000 - ₺300.000">₺150.000 - ₺300.000 (Genişletilmiş)</option>
-                    <option value="₺300.000+">₺300.000+ (Kurumsal Ölçek)</option>
+                    <option value="₺40.000 - ₺75.000" className="bg-[#0d1025] text-white">₺40.000 - ₺75.000</option>
+                    <option value="₺75.000 - ₺150.000" className="bg-[#0d1025] text-white">₺75.000 - ₺150.000 (Önerilen MVP)</option>
+                    <option value="₺150.000 - ₺300.000" className="bg-[#0d1025] text-white">₺150.000 - ₺300.000 (Genişletilmiş)</option>
+                    <option value="₺300.000+" className="bg-[#0d1025] text-white">₺300.000+ (Kurumsal Ölçek)</option>
                   </select>
                 </div>
 
@@ -481,12 +481,12 @@ export const BookingQuoteSection: React.FC = () => {
                   <select
                     value={quoteTimeline}
                     onChange={(e) => setQuoteTimeline(e.target.value)}
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25] cursor-pointer"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer"
                   >
-                    <option value="3 - 4 Hafta (Acil MVP)">3 - 4 Hafta (Hızlı MVP)</option>
-                    <option value="2 - 3 Ay">2 - 3 Ay (Standart Kapsam)</option>
-                    <option value="3 - 6 Ay">3 - 6 Ay (Kapsamlı Sistem)</option>
-                    <option value="Esnek / Fazlı">Esnek / Aşamalı Dağıtım</option>
+                    <option value="3 - 4 Hafta (Acil MVP)" className="bg-[#0d1025] text-white">3 - 4 Hafta (Hızlı MVP)</option>
+                    <option value="2 - 3 Ay" className="bg-[#0d1025] text-white">2 - 3 Ay (Standart Kapsam)</option>
+                    <option value="3 - 6 Ay" className="bg-[#0d1025] text-white">3 - 6 Ay (Kapsamlı Sistem)</option>
+                    <option value="Esnek / Fazlı" className="bg-[#0d1025] text-white">Esnek / Aşamalı Dağıtım</option>
                   </select>
                 </div>
               </div>
@@ -504,8 +504,8 @@ export const BookingQuoteSection: React.FC = () => {
                       onClick={() => handleToggleFeature(feat)}
                       className={`p-2.5 rounded-xl border text-xs text-left transition-colors cursor-pointer truncate ${
                         quoteFeatures.includes(feat)
-                          ? 'bg-white/[0.08] border-white text-white'
-                          : 'bg-[#050506] border-white/[0.08] text-[#8a8f98] hover:text-white'
+                          ? 'bg-white/[0.14] border-white/70 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                          : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
                       {feat}
@@ -525,12 +525,12 @@ export const BookingQuoteSection: React.FC = () => {
                   value={quoteDescription}
                   onChange={(e) => setQuoteDescription(e.target.value)}
                   placeholder={t.booking.descriptionPlaceholder}
-                  className="w-full bg-[#050506] border border-white/[0.08] rounded-xl p-3 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                  className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl p-3 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                 ></textarea>
               </div>
 
               {/* Contact Info */}
-              <div className="pt-4 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="pt-4 border-t border-white/[0.12] grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.nameLabel} *
@@ -541,7 +541,7 @@ export const BookingQuoteSection: React.FC = () => {
                     value={quoteName}
                     onChange={(e) => setQuoteName(e.target.value)}
                     placeholder="Adınız Soyadınız"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
                 <div>
@@ -553,7 +553,7 @@ export const BookingQuoteSection: React.FC = () => {
                     value={quoteCompany}
                     onChange={(e) => setQuoteCompany(e.target.value)}
                     placeholder="Şirket / Kuruluş"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
                 <div>
@@ -566,7 +566,7 @@ export const BookingQuoteSection: React.FC = () => {
                     value={quoteEmail}
                     onChange={(e) => setQuoteEmail(e.target.value)}
                     placeholder="ornek@sirket.com"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
                 <div>
@@ -579,12 +579,12 @@ export const BookingQuoteSection: React.FC = () => {
                     value={quotePhone}
                     onChange={(e) => setQuotePhone(e.target.value)}
                     placeholder="+90 5XX XXX XX XX"
-                    className="w-full bg-[#050506] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.25]"
+                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden focus:border-white/[0.32] transition-colors"
                   />
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.02] border border-white/[0.08] cursor-pointer text-xs text-zinc-300">
+              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.04] border border-white/[0.12] cursor-pointer text-xs text-zinc-300">
                 <input
                   type="checkbox"
                   required
@@ -645,9 +645,9 @@ export const BookingQuoteSection: React.FC = () => {
 
       {/* Confirmation Modal */}
       {isSuccessModalOpen && generatedCode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="bg-[#0a0b0e] border border-white/[0.12] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center">
-            <div className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center mx-auto mb-4 border border-white/[0.1]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+          <div className="bg-[#0d1025]/70 backdrop-blur-2xl border border-white/[0.16] rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.14)] text-center">
+            <div className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center mx-auto mb-4 border border-white/[0.12]">
               <CheckCircle2 className="w-6 h-6 text-emerald-400" />
             </div>
 
@@ -662,7 +662,7 @@ export const BookingQuoteSection: React.FC = () => {
             </p>
 
             {/* Reference Tracking Code Box */}
-            <div className="bg-[#050506] border border-white/[0.08] rounded-xl p-4 mb-6">
+            <div className="bg-white/[0.05] border border-white/[0.12] rounded-xl p-4 mb-6">
               <div className="text-xs text-[#8a8f98] mb-1 font-mono">
                 {activeTab === 'appointment' ? t.booking.appointmentCodeLabel : t.booking.quoteCodeLabel}
               </div>

@@ -74,34 +74,41 @@ export const AdminStatsSummary: React.FC<AdminStatsSummaryProps> = ({ onSelectTa
       {/* Kartlar Izgarası: 2 Ana Yönetim İstatistiği */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {/* ========================================================= */}
-        {/* KART 2: BEKLEYEN RANDEVULAR                               */}
+        {/* KART 1: BEKLEYEN RANDEVULAR                               */}
         {/* ========================================================= */}
         <div
           onClick={() => onSelectTab && onSelectTab('appointments')}
-          className={`relative group rounded-2xl p-6 transition-all duration-300 border cursor-pointer overflow-hidden ${
+          className={`relative group rounded-none p-6 transition-all duration-300 border backdrop-blur-2xl cursor-pointer overflow-hidden shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] ${
             activeTab === 'appointments'
-              ? 'bg-gradient-to-br from-amber-500/[0.08] to-amber-950/[0.15] border-amber-500/40 shadow-xl shadow-amber-950/20 ring-1 ring-amber-500/30'
-              : 'bg-[#0a0b10] hover:bg-[#0e0f17] border-white/[0.08] hover:border-amber-500/30 shadow-lg'
+              ? 'bg-white/[0.08] border-[#ef223a]/60'
+              : 'bg-white/[0.045] hover:bg-white/[0.07] border-white/[0.14] hover:border-white/[0.24]'
           }`}
         >
-          {/* Arka plan ışıltısı */}
-          <div className="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all pointer-events-none" />
+          {/* Website-matched #ef223a ambient corner glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full opacity-55 transition-opacity group-hover:opacity-80"
+            style={{
+              backgroundImage:
+                'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.35), rgba(239, 34, 58, 0))',
+            }}
+          />
 
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 group-hover:scale-105 transition-transform">
-              <Calendar className="w-6 h-6" />
+          <div className="relative flex items-start justify-between gap-3 mb-4">
+            <div className="p-3 rounded-none bg-white/[0.06] border border-white/[0.14] text-white group-hover:border-white/[0.26] transition-colors">
+              <Calendar className="w-5 h-5" />
             </div>
 
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-medium border ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none text-[10px] font-mono uppercase tracking-[0.14em] font-semibold border ${
                 pendingCount > 0
-                  ? 'bg-amber-500/15 border-amber-500/30 text-amber-300 animate-pulse'
-                  : 'bg-white/[0.04] border-white/[0.08] text-zinc-400'
+                  ? 'bg-[#ef223a]/15 border-[#ef223a]/40 text-red-200'
+                  : 'bg-white/[0.05] border-white/[0.12] text-[#c4cad4]'
               }`}
             >
               {pendingCount > 0 ? (
                 <>
-                  <AlertCircle className="w-3 h-3 text-amber-400" />
+                  <AlertCircle className="w-3 h-3 text-[#ef223a]" />
                   <span>Onay Bekliyor</span>
                 </>
               ) : (
@@ -113,12 +120,12 @@ export const AdminStatsSummary: React.FC<AdminStatsSummaryProps> = ({ onSelectTa
             </span>
           </div>
 
-          <div className="space-y-1">
-            <div className="text-xs font-mono uppercase tracking-wider text-[#8a8f98]">
+          <div className="relative space-y-1">
+            <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#8a8f98]">
               Bekleyen Randevular
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl font-extrabold font-mono text-white tracking-tight">
+            <div className="flex items-baseline gap-2.5">
+              <span className="text-3xl sm:text-4xl font-bold font-mono text-[#f7f8f8] tracking-tight">
                 {pendingCount}
               </span>
               <span className="text-xs font-mono text-[#8a8f98]">
@@ -128,16 +135,16 @@ export const AdminStatsSummary: React.FC<AdminStatsSummaryProps> = ({ onSelectTa
           </div>
 
           {/* Alt Bilgi Çubuğu */}
-          <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#8a8f98]">
-            <div className="flex items-center gap-1.5 font-mono text-[11px]">
-              <Clock className="w-3.5 h-3.5 text-amber-400" />
+          <div className="relative mt-5 pt-3.5 border-t border-white/[0.10] flex items-center justify-between text-xs text-[#8a8f98]">
+            <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#c4cad4]">
+              <Clock className="w-3.5 h-3.5 text-[#ef223a]" />
               <span>
                 {nextAppointment
                   ? `Sıradaki: ${nextAppointment.date}`
                   : `${totalAppointmentsCount} Toplam Talep`}
               </span>
             </div>
-            <div className="flex items-center gap-1 text-amber-400 font-medium group-hover:translate-x-0.5 transition-transform text-[11px]">
+            <div className="flex items-center gap-1 text-white font-semibold group-hover:translate-x-0.5 transition-transform text-[11px]">
               <span>İncele</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
@@ -145,52 +152,59 @@ export const AdminStatsSummary: React.FC<AdminStatsSummaryProps> = ({ onSelectTa
         </div>
 
         {/* ========================================================= */}
-        {/* KART 3: TOPLAM AYLIK GELİR                                */}
+        {/* KART 2: TOPLAM AYLIK GELİR                                */}
         {/* ========================================================= */}
         <div
           onClick={() => onSelectTab && onSelectTab('invoices')}
-          className={`relative group rounded-2xl p-6 transition-all duration-300 border cursor-pointer overflow-hidden ${
+          className={`relative group rounded-none p-6 transition-all duration-300 border backdrop-blur-2xl cursor-pointer overflow-hidden shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] ${
             activeTab === 'invoices'
-              ? 'bg-gradient-to-br from-cyan-500/[0.08] to-blue-950/[0.15] border-cyan-500/40 shadow-xl shadow-cyan-950/20 ring-1 ring-cyan-500/30'
-              : 'bg-[#0a0b10] hover:bg-[#0e0f17] border-white/[0.08] hover:border-cyan-500/30 shadow-lg'
+              ? 'bg-white/[0.08] border-[#ef223a]/60'
+              : 'bg-white/[0.045] hover:bg-white/[0.07] border-white/[0.14] hover:border-white/[0.24]'
           }`}
         >
-          {/* Arka plan ışıltısı */}
-          <div className="absolute -top-12 -right-12 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all pointer-events-none" />
+          {/* Website-matched #ef223a ambient corner glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full opacity-55 transition-opacity group-hover:opacity-80"
+            style={{
+              backgroundImage:
+                'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.35), rgba(239, 34, 58, 0))',
+            }}
+          />
 
-          <div className="flex items-start justify-between gap-3 mb-4">
-            <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 group-hover:scale-105 transition-transform">
-              <DollarSign className="w-6 h-6" />
+          <div className="relative flex items-start justify-between gap-3 mb-4">
+            <div className="p-3 rounded-none bg-white/[0.06] border border-white/[0.14] text-white group-hover:border-white/[0.26] transition-colors">
+              <DollarSign className="w-5 h-5" />
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[11px] font-mono font-medium">
-              <TrendingUp className="w-3 h-3 text-cyan-400" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none bg-white/[0.05] border border-white/[0.12] text-[#c4cad4] text-[10px] font-mono uppercase tracking-[0.14em] font-semibold">
+              <TrendingUp className="w-3 h-3 text-emerald-400" />
               <span>Tahsil Edilen</span>
             </span>
           </div>
 
-          <div className="space-y-1">
-            <div className="text-xs font-mono uppercase tracking-wider text-[#8a8f98]">
+          <div className="relative space-y-1">
+            <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#8a8f98]">
               Toplam Aylık Gelir
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl font-extrabold font-mono text-white tracking-tight">
+              <span className="text-3xl sm:text-4xl font-bold font-mono text-[#f7f8f8] tracking-tight">
                 ₺{monthlyRevenueAmount.toLocaleString('tr-TR')}
               </span>
             </div>
           </div>
 
           {/* Alt Bilgi Çubuğu */}
-          <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-[#8a8f98]">
-            <div className="flex items-center gap-1.5 font-mono text-[11px]">
-              <CreditCard className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="relative mt-5 pt-3.5 border-t border-white/[0.10] flex items-center justify-between text-xs text-[#8a8f98]">
+            <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#c4cad4]">
+              <CreditCard className="w-3.5 h-3.5 text-[#ef223a]" />
               <span>
                 {pendingRevenueAmount > 0
                   ? `Bekleyen: ₺${pendingRevenueAmount.toLocaleString('tr-TR')}`
                   : `Tahsilat Oranı: %${collectionRate}`}
               </span>
             </div>
-            <div className="flex items-center gap-1 text-cyan-400 font-medium group-hover:translate-x-0.5 transition-transform text-[11px]">
+            <div className="flex items-center gap-1 text-white font-semibold group-hover:translate-x-0.5 transition-transform text-[11px]">
               <span>Faturalar</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
@@ -199,19 +213,19 @@ export const AdminStatsSummary: React.FC<AdminStatsSummaryProps> = ({ onSelectTa
       </div>
 
       {/* Mini Hızlı Durum Şeridi (Genel Sistem Görünümü) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono text-[#8a8f98]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-none bg-white/[0.04] backdrop-blur-xl border border-white/[0.12] text-xs font-mono text-[#8a8f98]">
         <div className="flex items-center gap-2">
           <Activity className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-zinc-300 font-medium">Canlı Operasyon Durumu:</span>
+          <span className="text-[#c4cad4] font-medium">Canlı Operasyon Durumu:</span>
           <span className="text-emerald-400 font-semibold">%99.9 Kesintisiz SLA</span>
         </div>
 
         <div className="flex items-center gap-4 flex-wrap">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+          <span className="flex items-center gap-1.5 text-[#c4cad4]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ef223a]" />
             <span>{pendingQuotesCount} Değerlendirilen Teklif</span>
           </span>
-          <span className="flex items-center gap-1.5 text-white/80">
+          <span className="flex items-center gap-1.5 text-[#c4cad4]">
             <span>Toplam Tahsilat Güvencesi:</span>
             <strong className="text-white">₺{(monthlyRevenueAmount + pendingRevenueAmount).toLocaleString('tr-TR')}</strong>
           </span>

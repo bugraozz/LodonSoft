@@ -10,55 +10,33 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="relative bg-[#0d1025] text-[#c4cad4] overflow-hidden selection:bg-white/20 selection:text-white">
-      {/* Hero-matched atmospheric radial glows concentrated at the bottom */}
+      {/* Clean #ef223a horizon glow concentrated strictly along the bottom edge */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute -left-[12%] bottom-[-420px] h-[760px] w-[860px] rounded-full opacity-70"
+          className="absolute left-1/2 -translate-x-1/2 bottom-[-220px] h-[360px] w-[125%] max-w-[1600px] rounded-full opacity-85"
           style={{
             backgroundImage:
-              'radial-gradient(closest-side at 50% 50%, rgba(255, 71, 133, 0.78), rgba(255, 71, 133, 0))',
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.72), rgba(239, 34, 58, 0.22) 55%, rgba(239, 34, 58, 0) 100%)',
           }}
         />
         <div
-          className="absolute left-[30%] bottom-[-430px] h-[680px] w-[720px] rounded-full opacity-60"
+          className="absolute left-1/2 -translate-x-1/2 bottom-[-150px] h-[220px] w-[70%] max-w-[960px] rounded-full opacity-70"
           style={{
             backgroundImage:
-              'radial-gradient(closest-side at 50% 50%, rgba(252, 81, 31, 0.72), rgba(252, 81, 31, 0))',
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.65), rgba(239, 34, 58, 0) 100%)',
           }}
         />
-        <div
-          className="absolute -right-[10%] bottom-[-390px] h-[780px] w-[880px] rounded-full opacity-75"
-          style={{
-            backgroundImage:
-              'radial-gradient(closest-side at 50% 50%, rgba(71, 145, 255, 0.8), rgba(71, 145, 255, 0))',
-          }}
-        />
-        {/* Keep upper portion 100% #0d1025 so the transition from #booking is completely seamless */}
+        {/* Keep upper portion 100% #0d1025 for a seamless transition from #booking */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(to bottom, #0d1025 0%, #0d1025 38%, rgba(13, 16, 37, 0.65) 58%, rgba(13, 16, 37, 0) 86%)',
+              'linear-gradient(to bottom, #0d1025 0%, #0d1025 52%, rgba(13, 16, 37, 0.45) 76%, rgba(13, 16, 37, 0) 100%)',
           }}
         />
       </div>
 
-      {/* Large translucent LodonSoft background watermark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-x-0 bottom-[-0.14em] z-0 flex justify-center overflow-hidden leading-none"
-      >
-        <span
-          className="font-extrabold tracking-[-0.04em] whitespace-nowrap bg-gradient-to-b from-white/[0.11] via-white/[0.05] to-transparent bg-clip-text text-transparent"
-          style={{
-            fontFamily: 'Nunito, "Plus Jakarta Sans", system-ui, sans-serif',
-            fontSize: 'clamp(4.75rem, 18.5vw, 17.5rem)',
-            lineHeight: 0.88,
-          }}
-        >
-          LodonSoft
-        </span>
-      </div>
+     
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 sm:pb-32 lg:pb-40">
         {/* Main Columns: Lodonsoft, İletişim */}

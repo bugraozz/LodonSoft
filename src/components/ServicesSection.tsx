@@ -130,91 +130,105 @@ export const ServicesSection: React.FC = () => {
       <AnimatePresence>
         {selectedService && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050714]/75 backdrop-blur-md"
             onClick={() => setSelectedService(null)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              initial={{ opacity: 0, scale: 0.97, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              exit={{ opacity: 0, scale: 0.97, y: 12 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="bg-[#0a0b0e] border border-white/[0.12] rounded-2xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative"
+              className="relative overflow-hidden bg-[#0d1025]/85 backdrop-blur-2xl border border-white/[0.16] rounded-none max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)]"
             >
+              {/* Subtle #ef223a ambient corner glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-55"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.38), rgba(239, 34, 58, 0))',
+                }}
+              />
+
               <button
                 onClick={() => setSelectedService(null)}
-                className="absolute top-5 right-5 text-[#8a8f98] hover:text-white p-1.5 rounded-lg hover:bg-white/[0.08] transition-colors cursor-pointer"
+                className="absolute top-5 right-5 z-10 text-[#c4cad4] hover:text-white p-2 rounded-none border border-white/[0.14] bg-white/[0.05] hover:bg-white/[0.12] hover:border-white/[0.24] transition-colors cursor-pointer"
                 aria-label="Kapat"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
 
-              <div className="font-mono text-[11px] tracking-[0.14em] text-[#62666d] mb-2">
-                FIG 0.{Number(selectedService.number) || 1}
-              </div>
+              <div className="relative">
+                <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#c4cad4] border border-white/[0.14] bg-white/[0.05] px-2.5 py-1 mb-3">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ef223a] shadow-[0_0_10px_rgba(239,34,58,0.85)]" />
+                  <span>FIG 0.{Number(selectedService.number) || 1}</span>
+                </div>
 
-              <h3 className="text-xl sm:text-2xl font-bold text-[#f7f8f8] tracking-tight pr-8">
-                {selectedService.title.tr}
-              </h3>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#f7f8f8] tracking-tight pr-10">
+                  {selectedService.title.tr}
+                </h3>
 
-              <p className="text-sm sm:text-base text-[#8a8f98] leading-relaxed mt-2.5">
-                {selectedService.longDesc.tr}
-              </p>
+                <p className="text-sm sm:text-base text-[#c4cad4]/80 leading-relaxed mt-2.5">
+                  {selectedService.longDesc.tr}
+                </p>
 
-              {/* Deliverables List */}
-              <div className="mt-6 pt-5 border-t border-white/[0.08]">
-                <h4 className="text-xs uppercase tracking-wider text-[#8a8f98] font-semibold mb-3 font-mono">
-                  {t.services.deliverablesTitle}
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {selectedService.deliverables.tr.map((d, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-2 text-xs sm:text-sm text-[#f7f8f8] bg-white/[0.02] p-2.5 rounded-lg border border-white/[0.06]"
-                    >
-                      <Check className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
-                      <span>{d}</span>
+                {/* Deliverables List */}
+                <div className="mt-6 pt-5 border-t border-white/[0.12]">
+                  <h4 className="text-[11px] uppercase tracking-[0.16em] text-[#8a8f98] font-semibold mb-3 font-mono">
+                    {t.services.deliverablesTitle}
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {selectedService.deliverables.tr.map((d, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-[#f7f8f8] bg-white/[0.04] p-3 rounded-none border border-white/[0.12]"
+                      >
+                        <Check className="w-4 h-4 text-[#ef223a] shrink-0 mt-0.5" />
+                        <span>{d}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Tech Stack Metadata */}
+                <div className="mt-5 pt-4 border-t border-white/[0.12]">
+                  <h4 className="text-[11px] uppercase tracking-[0.16em] text-[#8a8f98] font-semibold mb-2.5 font-mono">
+                    {t.services.techStackTitle}
+                  </h4>
+                  <div className="flex flex-wrap gap-2 text-xs font-mono">
+                    {selectedService.technologies.map((tech, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2.5 py-1 bg-white/[0.04] rounded-none border border-white/[0.12] text-[#c4cad4]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Price & Duration Strip */}
+                <div className="mt-6 pt-5 border-t border-white/[0.12] flex flex-wrap items-center justify-between gap-4">
+                  <div className="text-xs text-[#8a8f98] space-y-1">
+                    <div>
+                      {t.services.estDuration}{' '}
+                      <span className="text-[#f7f8f8] font-medium font-mono">{selectedService.duration.tr}</span>
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Tech Stack Unboxed Metadata */}
-              <div className="mt-5 pt-4 border-t border-white/[0.08]">
-                <h4 className="text-xs uppercase tracking-wider text-[#8a8f98] font-semibold mb-2 font-mono">
-                  {t.services.techStackTitle}
-                </h4>
-                <div className="flex flex-wrap gap-2 text-xs font-mono text-[#8a8f98]">
-                  {selectedService.technologies.map((tech, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 bg-white/[0.04] rounded border border-white/[0.08] text-[#f7f8f8]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Price & Duration Strip */}
-              <div className="mt-6 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-                <div className="text-xs text-[#8a8f98] space-y-0.5">
-                  <div>
-                    {t.services.estDuration}{' '}
-                    <span className="text-white font-medium">{selectedService.duration.tr}</span>
+                    <div>
+                      {t.services.startingFrom}{' '}
+                      <span className="text-white font-bold font-mono text-sm">{selectedService.startingPrice}</span>
+                    </div>
                   </div>
-                  <div>
-                    {t.services.startingFrom}{' '}
-                    <span className="text-white font-bold font-mono">{selectedService.startingPrice}</span>
-                  </div>
-                </div>
 
-                <button
-                  onClick={handleRequestService}
-                  className="btn-linear-primary px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer"
-                >
-                  {t.services.requestQuoteForService}
-                </button>
+                  <button
+                    onClick={handleRequestService}
+                    className="btn-linear-primary inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold rounded-none cursor-pointer"
+                  >
+                    <span>{t.services.requestQuoteForService}</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>

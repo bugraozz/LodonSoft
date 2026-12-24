@@ -127,9 +127,18 @@ export const AdminPortal: React.FC = () => {
 
   if (portalState === 'checking') {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#050506] text-white">
-        <div className="flex items-center gap-3 text-sm text-zinc-400">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
+      <main className="relative grid min-h-screen place-items-center overflow-hidden bg-[#0d1025] text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute left-1/2 -translate-x-1/2 top-[-360px] h-[680px] w-[960px] rounded-full opacity-70"
+            style={{
+              backgroundImage:
+                'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.55), rgba(239, 34, 58, 0))',
+            }}
+          />
+        </div>
+        <div className="relative z-10 flex items-center gap-3 border border-white/[0.14] bg-white/[0.05] px-5 py-3 text-sm text-[#c4cad4] backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
+          <LoaderCircle className="h-4 w-4 animate-spin text-[#ef223a]" />
           Güvenli oturum kontrol ediliyor…
         </div>
       </main>
@@ -146,32 +155,57 @@ export const AdminPortal: React.FC = () => {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-x-clip bg-[#050506] px-4 py-8 text-white sm:px-6 lg:py-12">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0d1025] px-4 py-8 text-white sm:px-6 lg:py-12">
+      {/* Website-matched #ef223a atmospheric glows */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-48 -top-48 h-[34rem] w-[34rem] rounded-full bg-white/[0.045] blur-[130px]" />
-        <div className="absolute -bottom-56 -right-32 h-[38rem] w-[38rem] rounded-full bg-[#aab4c3]/[0.07] blur-[150px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_82%)]" />
+        <div
+          className="absolute -left-[14%] top-[-440px] h-[820px] w-[820px] rounded-full opacity-75"
+          style={{
+            backgroundImage:
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.72), rgba(239, 34, 58, 0))',
+          }}
+        />
+        <div
+          className="absolute left-1/2 -translate-x-1/2 top-[-460px] h-[780px] w-[860px] rounded-full opacity-65"
+          style={{
+            backgroundImage:
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.65), rgba(239, 34, 58, 0))',
+          }}
+        />
+        <div
+          className="absolute -right-[14%] top-[-420px] h-[820px] w-[820px] rounded-full opacity-75"
+          style={{
+            backgroundImage:
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.72), rgba(239, 34, 58, 0))',
+          }}
+        />
+        <div
+          className="absolute left-1/2 -translate-x-1/2 bottom-[-260px] h-[380px] w-[110%] max-w-[1400px] rounded-full opacity-60"
+          style={{
+            backgroundImage:
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.52), rgba(239, 34, 58, 0))',
+          }}
+        />
       </div>
 
-      <section className="relative grid w-full max-w-6xl overflow-hidden rounded-none border border-white/[0.1] bg-[#090a0d]/95 shadow-[0_40px_140px_-50px_rgba(0,0,0,0.95)] backdrop-blur-2xl lg:min-h-[680px] lg:grid-cols-[1.08fr_0.92fr]">
-        <div className="relative flex flex-col justify-between overflow-hidden border-b border-white/[0.08] p-6 sm:p-10 lg:border-b-0 lg:border-r lg:p-14">
+      <section className="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-none border border-white/[0.16] bg-white/[0.045] shadow-[0_30px_90px_-30px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-2xl lg:min-h-[680px] lg:grid-cols-[1.08fr_0.92fr]">
+        <div className="relative flex flex-col justify-between overflow-hidden border-b border-white/[0.12] p-6 sm:p-10 lg:border-b-0 lg:border-r lg:p-14">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute -right-28 top-24 h-80 w-80 rounded-full bg-white/[0.035] blur-[100px]" />
-            <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-white/[0.025] to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-white/[0.03] to-transparent" />
           </div>
 
           <div className="relative">
             <img src="/lodonsoft-wordmark.png" alt="Lodonsoft" className="h-auto w-40" />
             <div className="mt-16 max-w-xl sm:mt-20">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-none border border-white/[0.12] bg-white/[0.035] px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.6)]" />
+              <div className="mb-5 inline-flex items-center gap-2 rounded-none border border-white/[0.14] bg-white/[0.05] px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.18em] text-[#c4cad4]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ef223a] shadow-[0_0_12px_rgba(239,34,58,0.85)]" />
                 Lodonsoft · Yönetim alanı
               </div>
-              <h1 className="text-3xl font-semibold leading-[1.12] tracking-[-0.045em] sm:text-4xl lg:text-[3.25rem]">
+              <h1 className="text-3xl font-bold leading-[1.12] tracking-[-0.04em] text-[#f7f8f8] sm:text-4xl lg:text-[3.15rem]">
                 İşinizin tüm kontrolü,
-                <span className="block text-zinc-500">tek bir merkezde.</span>
+                <span className="block text-[#8a8f98]">tek bir merkezde.</span>
               </h1>
-              <p className="mt-5 max-w-md text-sm leading-7 text-zinc-400 sm:text-base">
+              <p className="mt-5 max-w-md text-sm leading-7 text-[#c4cad4]/80 sm:text-base">
                 Günlük operasyonları sadeleştirin. Talepleri takip edin, hizmetlerinizi yönetin ve
                 faturalarınızı güvenle oluşturun.
               </p>
@@ -179,53 +213,53 @@ export const AdminPortal: React.FC = () => {
           </div>
 
           <div className="relative mt-10 grid gap-2.5 sm:grid-cols-3 lg:mt-14 lg:grid-cols-1">
-            <div className="flex items-center gap-3 rounded-none border border-white/[0.07] bg-black/20 px-3.5 py-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none border border-white/[0.08] bg-white/[0.04] text-zinc-200">
+            <div className="flex items-center gap-3 rounded-none border border-white/[0.12] bg-white/[0.04] px-3.5 py-3 backdrop-blur-md">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none border border-white/[0.14] bg-white/[0.06] text-white">
                 <Layers3 className="h-4 w-4" />
               </span>
-              <span className="text-xs font-medium text-zinc-300">Portföy & hizmetler</span>
+              <span className="text-xs font-medium text-[#e2e8f0]">Portföy & hizmetler</span>
             </div>
-            <div className="flex items-center gap-3 rounded-none border border-white/[0.07] bg-black/20 px-3.5 py-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none border border-white/[0.08] bg-white/[0.04] text-zinc-200">
+            <div className="flex items-center gap-3 rounded-none border border-white/[0.12] bg-white/[0.04] px-3.5 py-3 backdrop-blur-md">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none border border-white/[0.14] bg-white/[0.06] text-white">
                 <CalendarDays className="h-4 w-4" />
               </span>
-              <span className="text-xs font-medium text-zinc-300">Randevu & teklif takibi</span>
+              <span className="text-xs font-medium text-[#e2e8f0]">Randevu & teklif takibi</span>
             </div>
-            <div className="flex items-center gap-3 rounded-none border border-white/[0.07] bg-black/20 px-3.5 py-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none border border-white/[0.08] bg-white/[0.04] text-zinc-200">
+            <div className="flex items-center gap-3 rounded-none border border-white/[0.12] bg-white/[0.04] px-3.5 py-3 backdrop-blur-md">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none border border-white/[0.14] bg-white/[0.06] text-white">
                 <FileText className="h-4 w-4" />
               </span>
-              <span className="text-xs font-medium text-zinc-300">Fatura yönetimi</span>
+              <span className="text-xs font-medium text-[#e2e8f0]">Fatura yönetimi</span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
+        <div className="flex flex-col justify-center bg-[#0d1025]/35 p-6 sm:p-10 lg:p-14">
           <div className="mb-9 flex items-center justify-between gap-4">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-zinc-500">
+              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8a8f98]">
                 Yönetici erişimi
               </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#f7f8f8] sm:text-[1.75rem]">
                 Hoş geldiniz
               </h2>
             </div>
           </div>
 
-          <div className="mb-6 flex items-start gap-3 rounded-none border border-white/[0.08] bg-white/[0.025] p-3.5">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none bg-white text-[#090a0d]">
+          <div className="mb-6 flex items-start gap-3 rounded-none border border-white/[0.12] bg-white/[0.04] p-3.5 backdrop-blur-md">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-none bg-white text-[#050506]">
               <LockKeyhole className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-zinc-200">Yönetici hesabınızla devam edin</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
+              <p className="text-xs font-semibold text-[#f7f8f8]">Yönetici hesabınızla devam edin</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#8a8f98]">
                 Bu alan yalnızca yetkili ekip üyelerine açıktır.
               </p>
             </div>
           </div>
 
           {portalState === 'unavailable' && (
-            <div role="alert" className="mb-5 rounded-none border border-amber-300/20 bg-amber-300/[0.055] p-4 text-xs leading-relaxed text-amber-100/90">
+            <div role="alert" className="mb-5 rounded-none border border-amber-300/25 bg-amber-300/[0.07] p-4 text-xs leading-relaxed text-amber-100/90 backdrop-blur-md">
               <div className="flex items-start gap-2.5">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" />
                 <span>{errorMessage || 'Yönetici girişi sunucuda yapılandırılmamış.'}</span>
@@ -239,19 +273,19 @@ export const AdminPortal: React.FC = () => {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <label className="block space-y-2">
-              <span className="text-xs font-medium text-zinc-300">Kullanıcı adı</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#8a8f98]">Kullanıcı adı</span>
               <input
                 autoComplete="username"
                 required
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 placeholder="Kullanıcı adınızı girin"
-                className="w-full rounded-none border border-white/[0.1] bg-[#050506] px-4 py-3.5 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-white/30 focus:ring-4 focus:ring-white/[0.04]"
+                className="w-full rounded-none border border-white/[0.12] bg-white/[0.04] px-4 py-3.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] outline-none transition hover:bg-white/[0.06] focus:border-white/[0.32] focus:bg-white/[0.08]"
               />
             </label>
 
             <label className="block space-y-2">
-              <span className="text-xs font-medium text-zinc-300">Parola</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#8a8f98]">Parola</span>
               <input
                 autoComplete="current-password"
                 required
@@ -259,13 +293,13 @@ export const AdminPortal: React.FC = () => {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Parolanızı girin"
-                className="w-full rounded-none border border-white/[0.1] bg-[#050506] px-4 py-3.5 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-white/30 focus:ring-4 focus:ring-white/[0.04]"
+                className="w-full rounded-none border border-white/[0.12] bg-white/[0.04] px-4 py-3.5 text-sm text-[#f7f8f8] placeholder:text-[#8a8f98] outline-none transition hover:bg-white/[0.06] focus:border-white/[0.32] focus:bg-white/[0.08]"
               />
             </label>
 
             {errorMessage && portalState !== 'unavailable' && (
-              <div role="alert" className="flex items-start gap-2.5 rounded-none border border-red-400/20 bg-red-400/[0.06] p-3.5 text-xs leading-relaxed text-red-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+              <div role="alert" className="flex items-start gap-2.5 rounded-none border border-[#ef223a]/35 bg-[#ef223a]/10 p-3.5 text-xs leading-relaxed text-red-200 backdrop-blur-md">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ef223a]" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -273,7 +307,7 @@ export const AdminPortal: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group flex w-full items-center justify-center gap-2.5 rounded-none bg-white px-4 py-3.5 text-sm font-semibold text-black transition hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-linear-primary group flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-none px-4 py-3.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ef223a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}
               Güvenli giriş yap
@@ -281,13 +315,13 @@ export const AdminPortal: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/[0.07] pt-5">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-600">
+          <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/[0.12] pt-5">
+            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#8a8f98]">
               Lodonsoft · Admin
             </span>
             <a
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-500 transition hover:text-white"
+              className="inline-flex items-center gap-1.5 text-xs text-[#c4cad4] transition hover:text-white"
             >
               Ana siteye dön
               <ArrowUpRight className="h-3.5 w-3.5" />

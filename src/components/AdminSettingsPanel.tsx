@@ -43,7 +43,7 @@ const SECTIONS: {
 ];
 
 const inputClass =
-  'w-full rounded-xl border border-white/[0.1] bg-[#050506] px-3.5 py-2.5 text-xs text-white placeholder:text-[#62666d] transition-colors focus:border-white/30 focus:outline-hidden';
+  'w-full rounded-none border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] px-3.5 py-2.5 text-xs text-[#f7f8f8] placeholder:text-[#8a8f98] transition-colors focus:border-white/[0.32] focus:outline-hidden';
 
 const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({
   label,
@@ -51,9 +51,9 @@ const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode 
   children,
 }) => (
   <div className="space-y-1.5">
-    <label className="block text-[11px] font-medium text-zinc-300">{label}</label>
+    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#8a8f98]">{label}</label>
     {children}
-    {hint && <p className="text-[10px] leading-relaxed text-[#62666d]">{hint}</p>}
+    {hint && <p className="text-[10px] leading-relaxed text-[#8a8f98]">{hint}</p>}
   </div>
 );
 
@@ -76,10 +76,10 @@ const Toggle: React.FC<{
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      <span className="h-5 w-9 rounded-full bg-white/10 transition-colors peer-checked:bg-emerald-500/80 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400/60" />
+      <span className="h-5 w-9 rounded-full bg-white/10 transition-colors peer-checked:bg-emerald-500/80 peer-focus-visible:ring-2 peer-focus-visible:ring-[#ef223a]/60" />
       <span className="pointer-events-none absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" />
     </span>
-    <span className="text-[11px] font-medium text-zinc-300">{label}</span>
+    <span className="text-[11px] font-medium text-[#c4cad4]">{label}</span>
   </label>
 );
 
@@ -90,14 +90,14 @@ const Panel: React.FC<{
   action?: React.ReactNode;
   children: React.ReactNode;
 }> = ({ title, description, icon: Icon, action, children }) => (
-  <section className="rounded-2xl border border-white/[0.08] bg-[#0a0b0e] p-5 sm:p-6">
-    <div className="mb-5 flex flex-col gap-4 border-b border-white/[0.06] pb-5 sm:flex-row sm:items-start sm:justify-between">
+  <section className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] p-5 sm:p-6">
+    <div className="mb-5 flex flex-col gap-4 border-b border-white/[0.10] pb-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-zinc-200">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border border-white/[0.14] bg-white/[0.06] text-white">
           <Icon className="h-4 w-4" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-white">{title}</h3>
+          <h3 className="text-sm font-bold tracking-tight text-[#f7f8f8]">{title}</h3>
           {description && <p className="mt-1 text-[11px] leading-relaxed text-[#8a8f98]">{description}</p>}
         </div>
       </div>
@@ -242,7 +242,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
     <button
       type="submit"
       disabled={isSaving}
-      className="btn-linear-primary inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold shadow-lg disabled:cursor-wait disabled:opacity-60"
+      className="btn-linear-primary inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none px-5 py-2.5 text-xs font-semibold shadow-lg disabled:cursor-wait disabled:opacity-60"
     >
       <Save className="h-4 w-4 text-black" />
       <span>{isSaving ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet'}</span>
@@ -254,11 +254,11 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
       {/* Page header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-            <SlidersHorizontal className="h-3 w-3" />
+          <div className="inline-flex items-center gap-2 rounded-none border border-white/[0.14] bg-white/[0.05] px-2.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-[#c4cad4]">
+            <SlidersHorizontal className="h-3 w-3 text-[#ef223a]" />
             Sistem Ayarları
           </div>
-          <h2 className="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h2 className="mt-3 text-xl font-bold tracking-tight text-[#f7f8f8] sm:text-2xl">
             Yönetim & İletişim Ayarları
           </h2>
           <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#8a8f98]">
@@ -288,16 +288,16 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                   key={section.key}
                   type="button"
                   onClick={() => setActiveSection(section.key)}
-                  className={`flex min-w-[160px] items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors lg:min-w-0 ${
+                  className={`flex min-w-[160px] items-center gap-3 rounded-none border px-3.5 py-2.5 text-left backdrop-blur-xl transition-colors cursor-pointer lg:min-w-0 ${
                     isActive
-                      ? 'border-white/20 bg-white/[0.09] text-white'
-                      : 'border-white/[0.07] bg-[#0a0b0e] text-[#8a8f98] hover:border-white/[0.14] hover:text-white'
+                      ? 'border-white/[0.28] bg-white/[0.10] text-white shadow-[inset_2px_0_0_#ef223a]'
+                      : 'border-white/[0.12] bg-white/[0.04] text-[#c4cad4] hover:border-white/[0.22] hover:bg-white/[0.07] hover:text-white'
                   }`}
                 >
-                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-emerald-300' : ''}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#ef223a]' : 'text-[#8a8f98]'}`} />
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-semibold">{section.label}</span>
-                    <span className="block truncate text-[10px] text-[#62666d]">
+                    <span className="block truncate text-[10px] text-[#8a8f98]">
                       {section.description}
                     </span>
                   </span>
@@ -306,8 +306,8 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
             })}
           </nav>
 
-          <div className="hidden rounded-2xl border border-white/[0.08] bg-[#0a0b0e] p-4 lg:block">
-            <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#62666d]">
+          <div className="hidden rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl p-4 lg:block">
+            <div className="mb-2 text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8a8f98]">
               Kanal Durumu
             </div>
             <StatusRow
@@ -325,7 +325,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               value={settings.smtpHost && settings.smtpUser ? 'Hazır' : 'Eksik'}
               ok={Boolean(settings.smtpHost && settings.smtpUser)}
             />
-            <div className="mt-2 border-t border-white/[0.06] pt-3 text-[10px] leading-relaxed text-[#62666d]">
+            <div className="mt-2 border-t border-white/[0.10] pt-3 text-[10px] leading-relaxed text-[#8a8f98]">
               {enabledClientEvents} / {NOTIFICATION_EVENTS.length} müşteri bildirimi aktif.
             </div>
           </div>
@@ -424,9 +424,9 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                 </div>
               </Panel>
 
-              <div className="flex items-start gap-2.5 rounded-2xl border border-sky-500/20 bg-sky-500/[0.06] p-4">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
-                <p className="text-[11px] leading-relaxed text-sky-100/80">
+              <div className="flex items-start gap-2.5 rounded-none border border-white/[0.14] bg-white/[0.04] backdrop-blur-xl p-4">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ef223a]" />
+                <p className="text-[11px] leading-relaxed text-[#c4cad4]">
                   Bu bilgiler Web sitesi alt bilgisi, fatura başlığı ve müşteri iletişim
                   kanallarında kullanılır. Değişiklikler kaydedildikten sonra yayına alınır.
                 </p>
@@ -457,11 +457,11 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       }
                       className={`${inputClass} cursor-pointer`}
                     >
-                      <option value="netgsm">Netgsm</option>
-                      <option value="iletimerkezi">İleti Merkezi</option>
-                      <option value="twilio">Twilio</option>
-                      <option value="mutlucell">Mutlucell</option>
-                      <option value="verimor">Verimor</option>
+                      <option value="netgsm" className="bg-[#0d1025] text-white">Netgsm</option>
+                      <option value="iletimerkezi" className="bg-[#0d1025] text-white">İleti Merkezi</option>
+                      <option value="twilio" className="bg-[#0d1025] text-white">Twilio</option>
+                      <option value="mutlucell" className="bg-[#0d1025] text-white">Mutlucell</option>
+                      <option value="verimor" className="bg-[#0d1025] text-white">Verimor</option>
                     </select>
                   </Field>
                   <Field label="Gönderici adı (başlık)">
@@ -671,11 +671,11 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
 
           {activeSection === 'templates' && (
             <>
-              <div className="flex items-start gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#8a8f98]" />
+              <div className="flex items-start gap-2.5 rounded-none border border-white/[0.14] bg-white/[0.04] backdrop-blur-xl p-4">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ef223a]" />
                 <p className="text-[11px] leading-relaxed text-[#8a8f98]">
                   Şablon değişkenleri:{' '}
-                  <span className="font-mono text-zinc-300">
+                  <span className="font-mono text-[#f7f8f8]">
                     {'{musteri_adi}'} {'{proje_adi}'} {'{tarih}'} {'{saat}'} {'{tutar}'}
                   </span>{' '}
                   — kaydedildiğinde müşteri mesajlarında otomatik olarak doldurulur.
@@ -779,47 +779,47 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
           {activeSection === 'summary' && (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0a0b0e] p-4">
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#62666d]">
-                    <Smartphone className="h-3.5 w-3.5" />
+                <div className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                  <div className="flex items-center gap-2 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#8a8f98]">
+                    <Smartphone className="h-3.5 w-3.5 text-[#ef223a]" />
                     SMS
                   </div>
-                  <div className="mt-3 text-sm font-semibold text-white">
+                  <div className="mt-3 text-sm font-bold text-[#f7f8f8]">
                     {settings.smsEnabled ? 'Aktif' : 'Kapalı'}
                   </div>
-                  <div className="mt-1 text-[10px] text-[#62666d]">{settings.smsProvider}</div>
+                  <div className="mt-1 text-[10px] text-[#8a8f98]">{settings.smsProvider}</div>
                 </div>
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0a0b0e] p-4">
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#62666d]">
-                    <Mail className="h-3.5 w-3.5" />
+                <div className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                  <div className="flex items-center gap-2 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#8a8f98]">
+                    <Mail className="h-3.5 w-3.5 text-[#ef223a]" />
                     E-posta
                   </div>
-                  <div className="mt-3 text-sm font-semibold text-white">
+                  <div className="mt-3 text-sm font-bold text-[#f7f8f8]">
                     {settings.emailEnabled ? 'Aktif' : 'Kapalı'}
                   </div>
-                  <div className="mt-1 text-[10px] text-[#62666d]">
+                  <div className="mt-1 text-[10px] text-[#8a8f98]">
                     {settings.smtpHost || 'SMTP tanımlı değil'}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0a0b0e] p-4">
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#62666d]">
-                    <MessageSquareText className="h-3.5 w-3.5" />
+                <div className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                  <div className="flex items-center gap-2 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#8a8f98]">
+                    <MessageSquareText className="h-3.5 w-3.5 text-[#ef223a]" />
                     WhatsApp
                   </div>
-                  <div className="mt-3 text-sm font-semibold text-white">
+                  <div className="mt-3 text-sm font-bold text-[#f7f8f8]">
                     {settings.whatsappAutoResponder ? 'Açık' : 'Kapalı'}
                   </div>
-                  <div className="mt-1 text-[10px] text-[#62666d]">Otomatik cevap</div>
+                  <div className="mt-1 text-[10px] text-[#8a8f98]">Otomatik cevap</div>
                 </div>
-                <div className="rounded-2xl border border-white/[0.08] bg-[#0a0b0e] p-4">
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#62666d]">
-                    <Bell className="h-3.5 w-3.5" />
+                <div className="rounded-none border border-white/[0.14] bg-white/[0.045] backdrop-blur-2xl p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                  <div className="flex items-center gap-2 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#8a8f98]">
+                    <Bell className="h-3.5 w-3.5 text-[#ef223a]" />
                     Bildirimler
                   </div>
-                  <div className="mt-3 text-sm font-semibold text-white">
+                  <div className="mt-3 text-sm font-bold text-[#f7f8f8]">
                     {enabledClientEvents} / {NOTIFICATION_EVENTS.length}
                   </div>
-                  <div className="mt-1 text-[10px] text-[#62666d]">Aktif müşteri olayı</div>
+                  <div className="mt-1 text-[10px] text-[#8a8f98]">Aktif müşteri olayı</div>
                 </div>
               </div>
 
@@ -829,7 +829,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                 icon={ShieldCheck}
               >
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                  <div className="divide-y divide-white/[0.06]">
+                  <div className="divide-y divide-white/[0.08]">
                     <StatusRow
                       label="SMS sağlayıcısı"
                       value={settings.smsEnabled ? 'Aktif' : 'Kapalı'}
@@ -846,7 +846,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       ok={settings.emailEnabled}
                     />
                   </div>
-                  <div className="divide-y divide-white/[0.06]">
+                  <div className="divide-y divide-white/[0.08]">
                     <StatusRow
                       label="SMTP bağlantısı"
                       value={settings.smtpHost && settings.smtpUser ? 'Hazır' : 'Eksik'}
@@ -866,7 +866,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                 </div>
               </Panel>
 
-              <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-4">
+              <div className="flex items-start gap-2.5 rounded-none border border-emerald-500/25 bg-emerald-500/[0.06] backdrop-blur-xl p-4">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                 <p className="text-[11px] leading-relaxed text-emerald-100/80">
                   Bu ekrandaki sağlayıcı ayarları, olay seçimleri ve şablonlar kaydedilir. Gerçek
@@ -878,9 +878,9 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
           )}
 
           {/* Mobile / bottom save bar */}
-          <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] pt-5">
-            <div className="flex items-center gap-2 text-[10px] text-[#62666d]">
-              <Landmark className="h-3.5 w-3.5" />
+          <div className="flex items-center justify-between gap-3 border-t border-white/[0.12] pt-5">
+            <div className="flex items-center gap-2 text-[10px] font-mono text-[#8a8f98]">
+              <Landmark className="h-3.5 w-3.5 text-[#ef223a]" />
               <span>{activeMeta.label} bölümü düzenleniyor</span>
             </div>
             {saveButton}

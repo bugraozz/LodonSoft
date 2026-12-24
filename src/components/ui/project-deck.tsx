@@ -127,14 +127,14 @@ export function ProjectDeck({
       >
         <div
           className={cn(
-            'sticky top-0 grid h-[100svh] place-items-center overflow-hidden [perspective:1800px]',
-            isMobile ? 'px-0 pt-0 pb-0' : 'px-6 pt-16 pb-10 sm:px-10 lg:px-14'
+            'sticky top-0 grid h-[100svh] place-items-center overflow-hidden',
+            isMobile ? 'px-0 pt-0 pb-0' : 'px-6 pt-16 pb-10 sm:px-10 lg:px-14 [perspective:1800px]'
           )}
           style={{ background: ground }}
         >
           {projects.map((p, i) => (
             <Card
-              key={p.id ?? p.url}
+              key={`${p.id ?? p.url}-${isMobile ? 'm' : 'd'}`}
               p={p}
               i={i}
               count={count}
@@ -263,15 +263,15 @@ function Card({
     <motion.article
       aria-label={`${p.name}: ${p.summary}`}
       className={cn(
-        'col-start-1 row-start-1 will-change-[transform,filter]',
+        'col-start-1 row-start-1',
         isMobile
-          ? 'h-[100svh] w-screen'
-          : 'h-[min(78svh,760px)] w-[min(100%,calc(78svh*16/9),1520px)] origin-[50%_25%]'
+          ? 'h-[100svh] w-screen will-change-transform'
+          : 'h-[min(78svh,760px)] w-[min(100%,calc(78svh*16/9),1520px)] origin-[50%_25%] will-change-[transform,filter]'
       )}
       style={
         isMobile
-          ? { x: still ? mobStillX : mobX, zIndex: i + 1 }
-          : { zIndex: i + 1, ...(still ? { y: deskStillY } : { y: deskY, rotateX: deskRotateX, scale: deskScale, filter: deskFilter }) }
+          ? { x: still ? mobStillX : mobX, y: 0, rotateX: 0, scale: 1, filter: 'none', zIndex: i + 1 }
+          : { x: 0, zIndex: i + 1, ...(still ? { y: deskStillY, filter: 'none' } : { y: deskY, rotateX: deskRotateX, scale: deskScale, filter: deskFilter }) }
       }
     >
       <div
@@ -368,7 +368,7 @@ function Card({
             <img
               src={p.image}
               alt={`${p.name} — ${p.summary}`}
-              loading={i < 2 ? 'eager' : 'lazy'}
+              loading="eager"
               decoding="async"
               referrerPolicy="no-referrer"
               className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.015]"

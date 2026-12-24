@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { ShieldAlert, LogIn, Mail, Phone } from 'lucide-react';
 import { getAdminHref, isAdminRoute } from './config/admin';
 
@@ -40,7 +41,7 @@ const MainLayout: React.FC = () => {
     return (
       <Suspense
         fallback={
-          <main className="grid min-h-screen place-items-center bg-[#050506] text-sm text-zinc-400">
+          <main className="grid min-h-screen place-items-center bg-[#0d1025] text-sm text-[#c4cad4]">
             Yönetim paneli yükleniyor…
           </main>
         }
@@ -147,6 +148,7 @@ const MainLayout: React.FC = () => {
       </Suspense>
 
       <Footer />
+      <ScrollToTopButton />
     </div>
   );
 };
