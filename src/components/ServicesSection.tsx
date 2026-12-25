@@ -109,11 +109,8 @@ export const ServicesSection: React.FC = () => {
                   </p>
 
                   <div className="mt-5 pt-3.5 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-[#62666d]">
-                    <span>
-                      {t.services.startingFrom}{' '}
-                      <span className="text-[#d0d6e0]">
-                        {srv.startingPrice}
-                      </span>
+                    <span className="text-[#8a8f98]">
+                      {srv.duration.tr}
                     </span>
                     <span className="text-[#8a8f98]">
                       Detaylar →
@@ -208,17 +205,11 @@ export const ServicesSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Price & Duration Strip */}
+                {/* Duration & CTA Strip */}
                 <div className="mt-6 pt-5 border-t border-white/[0.12] flex flex-wrap items-center justify-between gap-4">
-                  <div className="text-xs text-[#8a8f98] space-y-1">
-                    <div>
-                      {t.services.estDuration}{' '}
-                      <span className="text-[#f7f8f8] font-medium font-mono">{selectedService.duration.tr}</span>
-                    </div>
-                    <div>
-                      {t.services.startingFrom}{' '}
-                      <span className="text-white font-bold font-mono text-sm">{selectedService.startingPrice}</span>
-                    </div>
+                  <div className="text-xs text-[#8a8f98]">
+                    {t.services.estDuration}{' '}
+                    <span className="text-[#f7f8f8] font-medium font-mono">{selectedService.duration.tr}</span>
                   </div>
 
                   <button

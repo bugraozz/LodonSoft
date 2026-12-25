@@ -211,7 +211,6 @@ export const AdminDashboard: React.FC<{
   const [srvNumber, setSrvNumber] = useState('07');
   const [srvTitleTr, setSrvTitleTr] = useState('');
   const [srvCategory, setSrvCategory] = useState<ServiceCategory>('web');
-  const [srvPrice, setSrvPrice] = useState('₺50.000');
   const [srvDuration, setSrvDuration] = useState('3 - 6 Hafta');
   const [srvShortDesc, setSrvShortDesc] = useState('');
   const [srvDeliverables, setSrvDeliverables] = useState(
@@ -224,7 +223,6 @@ export const AdminDashboard: React.FC<{
       setSrvNumber(srv.number);
       setSrvTitleTr(srv.title.tr);
       setSrvCategory(srv.category);
-      setSrvPrice(srv.startingPrice);
       setSrvDuration(srv.duration.tr);
       setSrvShortDesc(srv.shortDesc.tr);
       setSrvDeliverables(srv.deliverables.tr.join('\n'));
@@ -233,7 +231,6 @@ export const AdminDashboard: React.FC<{
       setSrvNumber(String(services.length + 1).padStart(2, '0'));
       setSrvTitleTr('');
       setSrvCategory('web');
-      setSrvPrice('₺60.000');
       setSrvDuration('4 - 8 Hafta');
       setSrvShortDesc('');
       setSrvDeliverables('Mimari Analiz\nModern Arayüz\nAPI Entegrasyonu');
@@ -251,7 +248,6 @@ export const AdminDashboard: React.FC<{
         number: srvNumber,
         category: srvCategory,
         title: { tr: srvTitleTr, en: srvTitleTr },
-        startingPrice: srvPrice,
         duration: { tr: srvDuration, en: srvDuration },
         shortDesc: { tr: srvShortDesc, en: srvShortDesc },
         longDesc: { tr: srvShortDesc, en: srvShortDesc },
@@ -628,9 +624,6 @@ export const AdminDashboard: React.FC<{
                   <div>
                     <div className="flex items-center justify-between mb-3 text-xs font-mono text-[#8a8f98]">
                       <span>#{srv.number}</span>
-                      <span className="px-2 py-0.5 rounded-none border border-white/[0.12] bg-white/[0.05] text-white">
-                        {srv.startingPrice}
-                      </span>
                     </div>
 
                     <h4 className="text-base font-bold text-[#f7f8f8] tracking-tight">{srv.title.tr}</h4>
@@ -1318,28 +1311,15 @@ export const AdminDashboard: React.FC<{
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] text-[#8a8f98] uppercase tracking-wider block mb-1.5 font-semibold">Başlangıç Fiyatı</label>
-                  <input
-                    type="text"
-                    value={srvPrice}
-                    onChange={(e) => setSrvPrice(e.target.value)}
-                    placeholder="₺50.000"
-                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] focus:border-white/[0.32] rounded-none p-2.5 text-xs text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden font-mono transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] text-[#8a8f98] uppercase tracking-wider block mb-1.5 font-semibold">Tahmini Süre</label>
-                  <input
-                    type="text"
-                    value={srvDuration}
-                    onChange={(e) => setSrvDuration(e.target.value)}
-                    placeholder="3 - 6 Hafta"
-                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] focus:border-white/[0.32] rounded-none p-2.5 text-xs text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden font-mono transition-colors"
-                  />
-                </div>
+              <div>
+                <label className="text-[11px] text-[#8a8f98] uppercase tracking-wider block mb-1.5 font-semibold">Tahmini Süre</label>
+                <input
+                  type="text"
+                  value={srvDuration}
+                  onChange={(e) => setSrvDuration(e.target.value)}
+                  placeholder="3 - 6 Hafta"
+                  className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] focus:border-white/[0.32] rounded-none p-2.5 text-xs text-[#f7f8f8] placeholder:text-[#8a8f98] focus:outline-hidden font-mono transition-colors"
+                />
               </div>
 
               <div>

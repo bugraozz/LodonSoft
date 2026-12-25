@@ -1,10 +1,105 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { INITIAL_SERVICES } from '../data/initialData';
-import { Calendar, FileText, CheckCircle2, Copy, Video, Users } from 'lucide-react';
+import { Calendar, FileText, CheckCircle2, Copy, Video, Users, ChevronDown, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'motion/react';
 import { LogoBurst } from '@/components/ui/logo-burst';
+
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface BookingSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  ariaLabel: string;
+}
+
+const BookingSelect: React.FC<BookingSelectProps> = ({ value, onChange, options, ariaLabel }) => {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  const selectedOption = options.find((opt) => opt.value === value) ?? options[0];
+
+  return (
+    <div ref={containerRef} className={`relative w-full min-w-0 max-w-full ${open ? 'z-40' : 'z-10'}`}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="w-full min-w-0 max-w-full flex items-center justify-between gap-2.5 bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-left text-xs sm:text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer"
+      >
+        <span className="min-w-0 flex-1 whitespace-normal break-words leading-snug">
+          {selectedOption?.label}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 shrink-0 text-[#8a8f98] transition-transform duration-200 ${
+            open ? 'rotate-180 text-white' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label={ariaLabel}
+          className="absolute left-0 right-0 top-full z-30 mt-1.5 w-full max-w-full max-h-64 overflow-y-auto bg-[#0d1025] border border-white/[0.18] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] py-1"
+        >
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full px-3.5 py-2.5 text-left text-xs sm:text-sm leading-snug whitespace-normal break-words flex items-start justify-between gap-2.5 transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-white/[0.12] text-white font-medium'
+                    : 'text-[#c4cad4] hover:bg-white/[0.06] hover:text-white'
+                }`}
+              >
+                <span className="min-w-0 flex-1">{opt.label}</span>
+                {isSelected && <Check className="w-4 h-4 shrink-0 mt-0.5 text-white" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const BookingQuoteSection: React.FC = () => {
   const { t, addAppointment, addQuote, services, systemSettings, openLegalModal } = useApp();
@@ -46,6 +141,22 @@ export const BookingQuoteSection: React.FC = () => {
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const timeSlots = ['10:00', '11:30', '14:00', '15:30', '17:00'];
+  const budgetOptions: SelectOption[] = [
+    { value: '₺40.000 - ₺75.000', label: '₺40.000 - ₺75.000' },
+    { value: '₺75.000 - ₺150.000', label: '₺75.000 - ₺150.000 (Önerilen MVP)' },
+    { value: '₺150.000 - ₺300.000', label: '₺150.000 - ₺300.000 (Genişletilmiş)' },
+    { value: '₺300.000+', label: '₺300.000+ (Kurumsal Ölçek)' },
+  ];
+  const timelineOptions: SelectOption[] = [
+    { value: '3 - 4 Hafta (Acil MVP)', label: '3 - 4 Hafta (Hızlı MVP)' },
+    { value: '2 - 3 Ay', label: '2 - 3 Ay (Standart Kapsam)' },
+    { value: '3 - 6 Ay', label: '3 - 6 Ay (Kapsamlı Sistem)' },
+    { value: 'Esnek / Fazlı', label: 'Esnek / Aşamalı Dağıtım' },
+  ];
+  const serviceOptions: SelectOption[] = services.map((s) => ({
+    value: s.id,
+    label: `${s.number}. ${s.title.tr}`,
+  }));
   const featureOptions = [
     'Çoklu Dil Desteği',
     'Güvenli Ödeme & 3D Secure',
@@ -206,32 +317,27 @@ export const BookingQuoteSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="border border-white/[0.16] bg-white/[0.05] backdrop-blur-2xl rounded-none p-6 sm:p-10 shadow-[0_30px_80px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] max-w-7xl"
+          className="border border-white/[0.16] bg-white/[0.05] backdrop-blur-2xl rounded-none p-4 sm:p-10 shadow-[0_30px_80px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] max-w-7xl"
         >
           {activeTab === 'appointment' ? (
             /* ================= APPOINTMENT SCHEDULER ================= */
             <form onSubmit={handleAppointmentSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 {/* Service Selection */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
                     {t.booking.serviceSelectLabel}
                   </label>
-                  <select
+                  <BookingSelect
                     value={aptService}
-                    onChange={(e) => setAptService(e.target.value)}
-                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer"
-                  >
-                    {services.map((s) => (
-                      <option key={s.id} value={s.id} className="bg-[#0d1025] text-white">
-                        {s.number}. {s.title.tr} ({s.startingPrice})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setAptService}
+                    options={serviceOptions}
+                    ariaLabel={t.booking.serviceSelectLabel}
+                  />
                 </div>
 
                 {/* Meeting Channel */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
                     {t.booking.meetingTypeLabel}
                   </label>
@@ -239,44 +345,44 @@ export const BookingQuoteSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setAptChannel('google_meet')}
-                      className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
+                      className={`min-w-0 p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         aptChannel === 'google_meet'
                           ? 'bg-white text-black border-white'
                           : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
-                      <Video className="w-4 h-4" />
-                      <span className="truncate">Google Meet</span>
+                      <Video className="w-4 h-4 shrink-0" />
+                      <span className="w-full truncate">Google Meet</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setAptChannel('zoom')}
-                      className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
+                      className={`min-w-0 p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         aptChannel === 'zoom'
                           ? 'bg-white text-black border-white'
                           : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
-                      <Video className="w-4 h-4" />
-                      <span className="truncate">Zoom</span>
+                      <Video className="w-4 h-4 shrink-0" />
+                      <span className="w-full truncate">Zoom</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setAptChannel('office')}
-                      className={`p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
+                      className={`min-w-0 p-2.5 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center gap-1 ${
                         aptChannel === 'office'
                           ? 'bg-white text-black border-white'
                           : 'bg-white/[0.04] border-white/[0.12] text-[#b4bcc8] hover:bg-white/[0.08] hover:border-white/[0.22] hover:text-white'
                       }`}
                     >
-                      <Users className="w-4 h-4" />
-                      <span className="truncate">Ofis (Levent)</span>
+                      <Users className="w-4 h-4 shrink-0" />
+                      <span className="w-full truncate">Ofis (Levent)</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Date Picker */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
                     {t.booking.dateLabel}
                   </label>
@@ -284,12 +390,12 @@ export const BookingQuoteSection: React.FC = () => {
                     type="date"
                     value={aptDate}
                     onChange={(e) => setAptDate(e.target.value)}
-                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer font-mono"
+                    className="w-full min-w-0 max-w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer font-mono"
                   />
                 </div>
 
                 {/* Time Slot Picker */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
                     {t.booking.timeLabel}
                   </label>
@@ -457,37 +563,29 @@ export const BookingQuoteSection: React.FC = () => {
               </div>
 
               {/* Budget & Timeline */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
                     {t.booking.budgetLabel}
                   </label>
-                  <select
+                  <BookingSelect
                     value={quoteBudget}
-                    onChange={(e) => setQuoteBudget(e.target.value)}
-                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer"
-                  >
-                    <option value="₺40.000 - ₺75.000" className="bg-[#0d1025] text-white">₺40.000 - ₺75.000</option>
-                    <option value="₺75.000 - ₺150.000" className="bg-[#0d1025] text-white">₺75.000 - ₺150.000 (Önerilen MVP)</option>
-                    <option value="₺150.000 - ₺300.000" className="bg-[#0d1025] text-white">₺150.000 - ₺300.000 (Genişletilmiş)</option>
-                    <option value="₺300.000+" className="bg-[#0d1025] text-white">₺300.000+ (Kurumsal Ölçek)</option>
-                  </select>
+                    onChange={setQuoteBudget}
+                    options={budgetOptions}
+                    ariaLabel={t.booking.budgetLabel}
+                  />
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
                     {t.booking.timelineLabel}
                   </label>
-                  <select
+                  <BookingSelect
                     value={quoteTimeline}
-                    onChange={(e) => setQuoteTimeline(e.target.value)}
-                    className="w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.08] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-sm text-[#f7f8f8] focus:outline-hidden focus:border-white/[0.32] transition-colors cursor-pointer"
-                  >
-                    <option value="3 - 4 Hafta (Acil MVP)" className="bg-[#0d1025] text-white">3 - 4 Hafta (Hızlı MVP)</option>
-                    <option value="2 - 3 Ay" className="bg-[#0d1025] text-white">2 - 3 Ay (Standart Kapsam)</option>
-                    <option value="3 - 6 Ay" className="bg-[#0d1025] text-white">3 - 6 Ay (Kapsamlı Sistem)</option>
-                    <option value="Esnek / Fazlı" className="bg-[#0d1025] text-white">Esnek / Aşamalı Dağıtım</option>
-                  </select>
+                    onChange={setQuoteTimeline}
+                    options={timelineOptions}
+                    ariaLabel={t.booking.timelineLabel}
+                  />
                 </div>
               </div>
 

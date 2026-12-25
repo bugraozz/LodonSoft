@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
 import http from 'http';
-import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -34,8 +33,11 @@ async function startServer() {
     }
   }
 
+  // Trust first reverse proxy (e.g., Nginx on VDS) for accurate req.ip and req.hostname
+  app.set('trust proxy', 1);
+
   // Middleware
-  app.use(express.json());
+  app.use(express.json({ limit: '5mb' }));
 
   // ----------------------------------------------------
   // MODULAR REST API ROUTES
@@ -79,6 +81,11 @@ async function startServer() {
     testimonialsRouter
   );
 
+  // Return JSON 404 for unknown API routes instead of SPA index.html
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API route not found' });
+  });
+
   // Serve local assets and 3D models directly
   app.use('/src/assets', express.static(path.resolve(__dirname, 'src', 'assets')));
   app.use('/models', express.static(path.resolve(__dirname, 'public', 'models')));
@@ -92,6 +99,7 @@ async function startServer() {
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const isHmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
       server: {

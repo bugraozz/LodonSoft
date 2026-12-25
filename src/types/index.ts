@@ -11,7 +11,7 @@ export interface ServiceItem {
   longDesc: { tr: string; en: string };
   deliverables: { tr: string[]; en: string[] };
   technologies: string[];
-  startingPrice: string;
+  startingPrice?: string;
   duration: { tr: string; en: string };
 }
 

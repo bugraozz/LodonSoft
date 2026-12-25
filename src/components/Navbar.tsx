@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Shield, Menu, X } from 'lucide-react';
-import { getAdminHref } from '../config/admin';
+import { Menu, X } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme, t, activeView, setActiveView, isMobileDeckActive } = useApp();
@@ -52,7 +51,7 @@ export const Navbar: React.FC = () => {
           {/* Zone 1: Brand wordmark */}
           <button
             onClick={() => handleNavClick('home')}
-            className="-ml-4 shrink-0 cursor-pointer transition-opacity hover:opacity-90 sm:-ml-6 lg:-ml-8"
+            className="ml-0 shrink-0 cursor-pointer transition-opacity hover:opacity-90 sm:-ml-6 lg:-ml-8"
           >
             <img
               src="/lodonsoft-wordmark.png"
@@ -132,14 +131,7 @@ export const Navbar: React.FC = () => {
           >
             {t.nav.booking}
           </button>
-          <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between">
-            <a
-              href={getAdminHref()}
-              className="flex items-center gap-1.5 text-xs text-zinc-300 font-medium py-1"
-            >
-              <Shield className="w-4 h-4" />
-              <span>{t.nav.adminPortal}</span>
-            </a>
+          <div className="pt-3 border-t border-white/[0.08] flex items-center justify-end">
             <div className="flex items-center gap-3">
               <button
                 onClick={toggleTheme}
