@@ -3,12 +3,11 @@ import { useApp } from '../context/AppContext';
 import { Menu, X } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { t, activeView, setActiveView, isMobileDeckActive } = useApp();
+  const { t, activeView, setActiveView } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isPastHeroTop, setIsPastHeroTop] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const hideForMobileDeck = isMobileDeckActive && activeView === 'home' && !mobileMenuOpen;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,10 +20,13 @@ export const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (!themeMeta) return;
     const isHeroTop = activeView === 'home' && !isPastHeroTop;
-    themeMeta.setAttribute('content', isHeroTop ? '#c81e37' : '#0d1025');
+    const targetColor = isHeroTop ? '#c81e37' : '#0d1025';
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', targetColor);
+    }
+    document.documentElement.style.backgroundColor = targetColor;
   }, [activeView, isPastHeroTop]);
 
   useEffect(() => {
@@ -69,14 +71,12 @@ export const Navbar: React.FC = () => {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter,transform,opacity] duration-300 ${
-        hideForMobileDeck
-          ? '-translate-y-full opacity-0 pointer-events-none md:translate-y-0 md:opacity-100 md:pointer-events-auto'
-          : 'translate-y-0 opacity-100'
-      } ${
-        isScrolled || mobileMenuOpen
-          ? 'bg-[#0d1025]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
-          : 'bg-transparent border-b border-transparent'
+      className={`relative md:sticky md:top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        mobileMenuOpen
+          ? 'bg-[#0d1025]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
+          : isScrolled
+            ? 'bg-transparent border-b border-transparent md:bg-[#0d1025]/85 md:backdrop-blur-xl md:border-b md:border-white/[0.08] md:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
+            : 'bg-transparent border-b border-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -139,7 +139,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-white/[0.12] bg-[#0d1025]/92 backdrop-blur-xl px-4 pt-3 pb-5 space-y-2 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.75)]">
+        <div className="md:hidden absolute inset-x-0 top-full border-b border-white/[0.12] bg-[#0d1025]/92 backdrop-blur-xl px-4 pt-3 pb-5 space-y-2 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.75)]">
           <button
             onClick={() => handleNavClick('home', 'services')}
             className="block w-full text-left py-2.5 text-[#c4cad4] hover:text-white font-medium text-sm transition-colors"

@@ -29,7 +29,7 @@ export const ProjectsSection: React.FC = () => {
   }));
 
   return (
-    <section id="projects" className="relative bg-[#0d1025] pt-24 sm:pt-28">
+    <section id="projects" className="relative bg-[#0d1025] pt-24 sm:pt-28 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div

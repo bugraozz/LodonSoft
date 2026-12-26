@@ -122,7 +122,7 @@ export function ProjectDeck({
       <section
         ref={deck}
         className={cn('relative w-full', className)}
-        style={{ height: `${Math.max(1, count) * 100}${isMobile ? 'dvh' : 'svh'}` }}
+        style={{ height: `${Math.max(1, count) * 100}svh` }}
         aria-label="Projeler"
       >
         <div
@@ -278,12 +278,12 @@ function Card({
     >
       <div
         className={cn(
-          'group relative h-full w-full overflow-hidden bg-[#0a0b0f]',
+          'group relative h-full w-full overflow-hidden bg-[#0d1025]',
           isMobile
             ? 'rounded-none border-0'
             : 'rounded-none border border-white/[0.12] shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95)]'
         )}
-        style={{ background: '#08090d' }}
+        style={{ background: '#0d1025' }}
       >
         {/* Split project card: editorial copy on the left, project visual on the right */}
         <div
@@ -297,7 +297,7 @@ function Card({
           {/* Left: project details */}
           <div
             className={cn(
-              'relative z-10 flex min-h-0 flex-col justify-center bg-[#0a0b0f]',
+              'relative z-10 flex min-h-0 flex-col justify-center bg-[#0d1025]',
               isMobile ? 'px-5 py-6' : 'px-8 py-10 sm:px-10 lg:px-14 xl:px-16'
             )}
           >
@@ -361,7 +361,7 @@ function Card({
             type="button"
             onClick={() => onSelect?.(p)}
             className={cn(
-              'relative min-h-0 overflow-hidden border-white/[0.12] bg-[#050506]',
+              'relative min-h-0 overflow-hidden border-white/[0.12] bg-[#0d1025]',
               isMobile ? 'border-t' : 'border-l',
               onSelect ? 'cursor-pointer' : 'cursor-default'
             )}
