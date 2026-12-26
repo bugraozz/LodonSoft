@@ -61,7 +61,7 @@ export const Navbar: React.FC = () => {
       ref={headerRef}
       className={`relative md:sticky md:top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300 ${
         mobileMenuOpen
-          ? 'bg-[#0d1025]/90 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
+          ? 'bg-[#0d1025] border-b border-white/[0.08] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
           : isScrolled
             ? 'bg-transparent border-b border-transparent md:bg-[#0d1025]/85 md:backdrop-blur-xl md:border-b md:border-white/[0.08] md:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
             : 'bg-transparent border-b border-transparent'
@@ -129,7 +129,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden absolute inset-x-0 top-full border-b border-white/[0.12] bg-[#0d1025]/92 backdrop-blur-xl px-4 pt-3 pb-5 space-y-2 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.75)]">
+        <div className="md:hidden absolute inset-x-0 top-full border-b border-white/[0.12] bg-[#0d1025] px-4 pt-3 pb-5 space-y-2 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.75)]">
           <button
             onClick={() => handleNavClick('home', 'services')}
             className="block w-full text-left py-2.5 text-[#c4cad4] hover:text-white font-medium text-sm transition-colors"

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   MotionConfig,
   motion,
@@ -8,7 +8,7 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export type Project = {
@@ -60,10 +60,6 @@ export function ProjectDeck({
   visitLabel = 'Live Demo',
   onMobileActiveChange,
 }: ProjectDeckProps) {
-  const deck = useRef<HTMLElement | null>(null);
-  const lastMobileActiveRef = useRef(false);
-  const reduce = useReducedMotion() ?? false;
-  const count = projects.length;
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -77,48 +73,276 @@ export function ProjectDeck({
   }, []);
 
   useEffect(() => {
-    if (!onMobileActiveChange) return;
+    onMobileActiveChange?.(false);
+  }, [isMobile, onMobileActiveChange]);
 
-    const setActive = (next: boolean) => {
-      if (lastMobileActiveRef.current !== next) {
-        lastMobileActiveRef.current = next;
-        onMobileActiveChange(next);
-      }
-    };
+  if (isMobile) {
+    return (
+      <>
+        <MobileProjectCarousel
+          projects={projects}
+          ground={ground}
+          className={className}
+          onSelect={onSelect}
+          selectLabel={selectLabel}
+          visitLabel={visitLabel}
+        />
+        {children}
+      </>
+    );
+  }
 
-    if (!isMobile || count === 0) {
-      setActive(false);
-      return;
-    }
+  return (
+    <DesktopProjectDeck
+      projects={projects}
+      ground={ground}
+      className={className}
+      onSelect={onSelect}
+      selectLabel={selectLabel}
+      visitLabel={visitLabel}
+    >
+      {children}
+    </DesktopProjectDeck>
+  );
+}
 
-    const checkActive = () => {
-      const el = deck.current;
-      if (!el) {
-        setActive(false);
-        return;
-      }
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || document.documentElement.clientHeight;
-      setActive(rect.top <= 56 && rect.bottom >= vh - 56);
-    };
+function MobileProjectCarousel({
+  projects,
+  ground,
+  className,
+  onSelect,
+  selectLabel,
+  visitLabel,
+}: {
+  projects: Project[];
+  ground: string;
+  className?: string;
+  onSelect?: (project: Project) => void;
+  selectLabel: string;
+  visitLabel: string;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const slideRefs = useRef<(HTMLElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const count = projects.length;
 
-    checkActive();
-    window.addEventListener('scroll', checkActive, { passive: true });
-    window.addEventListener('resize', checkActive, { passive: true });
+  useEffect(() => {
+    const root = trackRef.current;
+    if (!root || count <= 1) return;
 
-    return () => {
-      window.removeEventListener('scroll', checkActive);
-      window.removeEventListener('resize', checkActive);
-      setActive(false);
-    };
-  }, [isMobile, count, onMobileActiveChange]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const idx = Number((entry.target as HTMLElement).dataset.index);
+            if (!Number.isNaN(idx)) {
+              setActive((prev) => (prev === idx ? prev : idx));
+            }
+          }
+        }
+      },
+      { root, threshold: 0.55 }
+    );
+
+    slideRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [count, projects]);
+
+  const scrollToSlide = useCallback(
+    (index: number) => {
+      const clamped = Math.min(count - 1, Math.max(0, index));
+      const track = trackRef.current;
+      if (!track) return;
+      track.scrollTo({
+        left: clamped * track.clientWidth,
+        behavior: 'smooth',
+      });
+    },
+    [count]
+  );
+
+  if (count === 0) return null;
+
+  return (
+    <section
+      className={cn('relative w-full pb-12', className)}
+      style={{ background: ground }}
+      aria-label="Projeler"
+      aria-roledescription="carousel"
+    >
+      {/* Native compositor-thread horizontal scroll-snap track */}
+      <div
+        ref={trackRef}
+        className="flex w-full overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
+        {projects.map((p, i) => {
+          const displayTech = (p.technologies ?? []).slice(0, 4);
+          return (
+            <article
+              key={p.id ?? p.url ?? i}
+              ref={(el) => {
+                slideRefs.current[i] = el;
+              }}
+              data-index={i}
+              aria-label={`${p.name}: ${p.summary}`}
+              className="w-full shrink-0 snap-center snap-always border-y border-white/[0.1] bg-[#0d1025] [contain:layout_paint_style]"
+            >
+              <div className="flex flex-col">
+                {/* Project details */}
+                <div className="px-5 pt-6 pb-5">
+                  {p.meta && (
+                    <div className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
+                      <span>{p.meta}</span>
+                    </div>
+                  )}
+
+                  <h3 className="text-[clamp(1.6rem,7vw,2.25rem)] leading-[1.04] font-bold tracking-[-0.04em] text-white">
+                    {p.name}
+                  </h3>
+
+                  <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-zinc-400">
+                    {p.summary}
+                  </p>
+
+                  {displayTech.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {displayTech.map((tech, idx) => (
+                        <span
+                          key={idx}
+                          className="rounded-none border border-white/[0.12] bg-white/[0.04] px-2.5 py-1 text-[10px] font-mono text-zinc-300"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                    {onSelect && (
+                      <button
+                        type="button"
+                        onClick={() => onSelect(p)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-none bg-white px-4 py-2.5 text-xs font-semibold text-black active:bg-zinc-200"
+                      >
+                        {selectLabel}
+                        <ArrowUpRight className="h-4 w-4" />
+                      </button>
+                    )}
+                    {/^https?:\/\//i.test(p.url) && (
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-none border border-white/[0.14] px-4 py-2.5 text-xs font-semibold text-white active:bg-white/[0.08]"
+                      >
+                        {visitLabel}
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {/* Project visual */}
+                <button
+                  type="button"
+                  onClick={() => onSelect?.(p)}
+                  className={cn(
+                    'relative aspect-[16/10] w-full overflow-hidden border-t border-white/[0.12] bg-[#0a0b0f]',
+                    onSelect ? 'cursor-pointer' : 'cursor-default'
+                  )}
+                  aria-label={`${p.name}: ${p.summary}`}
+                >
+                  <img
+                    src={p.image}
+                    alt={`${p.name} — ${p.summary}`}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <span className="absolute right-3 top-3 border border-white/[0.14] bg-[#0a0b0f]/90 px-2.5 py-1 font-mono text-[10px] text-zinc-200">
+                    {String(i + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+                  </span>
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Lightweight navigation bar: prev/next + dots (no backdrop-blur) */}
+      {count > 1 && (
+        <div className="mt-5 flex items-center justify-center gap-3 px-4">
+          <button
+            type="button"
+            onClick={() => scrollToSlide(active - 1)}
+            disabled={active === 0}
+            aria-label="Önceki proje"
+            className="flex h-9 w-9 items-center justify-center border border-white/[0.14] bg-[#0a0b0f] text-white transition-opacity disabled:opacity-30"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div className="flex items-center gap-2 border border-white/[0.1] bg-[#0a0b0f] px-3.5 py-2">
+            <span className="font-mono text-[10px] text-zinc-300">
+              {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {projects.map((p, idx) => (
+                <button
+                  key={p.id ?? idx}
+                  type="button"
+                  onClick={() => scrollToSlide(idx)}
+                  aria-label={`${idx + 1}. projeye git`}
+                  aria-current={idx === active ? 'true' : undefined}
+                  className={cn(
+                    'h-1.5 rounded-full transition-[width,background-color] duration-200',
+                    idx === active ? 'w-5 bg-white' : 'w-1.5 bg-white/25'
+                  )}
+                />
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollToSlide(active + 1)}
+            disabled={active === count - 1}
+            aria-label="Sonraki proje"
+            className="flex h-9 w-9 items-center justify-center border border-white/[0.14] bg-[#0a0b0f] text-white transition-opacity disabled:opacity-30"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function DesktopProjectDeck({
+  projects,
+  ground = '#0d1025',
+  className,
+  children,
+  onSelect,
+  selectLabel = 'View case study',
+  visitLabel = 'Live Demo',
+}: Omit<ProjectDeckProps, 'onMobileActiveChange'>) {
+  const deck = useRef<HTMLElement | null>(null);
+  const reduce = useReducedMotion() ?? false;
+  const count = projects.length;
 
   const { scrollYProgress } = useScroll({ target: deck, offset: ['start start', 'end end'] });
   const progress = useSpring(scrollYProgress, { stiffness: 360, damping: 44, mass: 0.35 });
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Scroll runway: sticky 100svh stage deals cards vertically on desktop and slides full-screen left on mobile */}
+      {/* Scroll runway: sticky 100svh stage deals cards vertically on desktop */}
       <section
         ref={deck}
         className={cn('relative w-full', className)}
@@ -126,24 +350,17 @@ export function ProjectDeck({
         aria-label="Projeler"
       >
         <div
-          className={cn(
-            'sticky top-0 grid w-full place-items-center overflow-hidden',
-            isMobile
-              ? 'h-[100dvh] min-h-[100svh] px-0 pt-0 pb-0'
-              : 'h-[100svh] px-6 pt-16 pb-10 sm:px-10 lg:px-14 [perspective:1800px]'
-          )}
+          className="sticky top-0 grid h-[100svh] w-full place-items-center overflow-hidden px-6 pt-16 pb-10 sm:px-10 lg:px-14 [perspective:1800px]"
           style={{ background: ground }}
         >
           {projects.map((p, i) => (
-            <Card
-              key={`${p.id ?? p.url}-${isMobile ? 'm' : 'd'}`}
+            <DesktopCard
+              key={p.id ?? p.url}
               p={p}
               i={i}
               count={count}
               progress={progress}
               still={reduce}
-              isMobile={isMobile}
-              ground={ground}
               onSelect={onSelect}
               selectLabel={selectLabel}
               visitLabel={visitLabel}
@@ -151,7 +368,7 @@ export function ProjectDeck({
           ))}
 
           {/* Bottom scroll progress indicator */}
-          {count > 1 && <ProgressBar count={count} progress={progress} isMobile={isMobile} />}
+          {count > 1 && <ProgressBar count={count} progress={progress} />}
         </div>
       </section>
       {children}
@@ -162,11 +379,9 @@ export function ProjectDeck({
 function ProgressBar({
   count,
   progress,
-  isMobile,
 }: {
   count: number;
   progress: MotionValue<number>;
-  isMobile: boolean;
 }) {
   const [active, setActive] = useState(0);
 
@@ -178,12 +393,7 @@ function ProgressBar({
   }, [progress, count]);
 
   return (
-    <div
-      className={cn(
-        'pointer-events-none absolute inset-x-0 z-30 flex items-center justify-center px-4',
-        isMobile ? 'bottom-3' : 'bottom-3.5 sm:bottom-5'
-      )}
-    >
+    <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-30 flex items-center justify-center px-4 sm:bottom-5">
       <div className="flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#0a0b0f]/85 px-3.5 py-1.5 backdrop-blur-md">
         <span className="font-mono text-[10px] text-zinc-300">
           {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
@@ -214,14 +424,12 @@ function arrived(j: number, v: number, count: number) {
   return easeOut(clamp01((v * span - (j - 1)) / ENTER));
 }
 
-function Card({
+function DesktopCard({
   p,
   i,
   count,
   progress,
   still,
-  isMobile,
-  ground,
   onSelect,
   selectLabel,
   visitLabel,
@@ -231,14 +439,10 @@ function Card({
   count: number;
   progress: MotionValue<number>;
   still: boolean;
-  isMobile: boolean;
-  ground: string;
   onSelect?: (project: Project) => void;
   selectLabel: string;
   visitLabel: string;
 }) {
-  const span = Math.max(1, count - 1);
-
   // Desktop vertical stacking transforms
   const above = (v: number) => {
     let n = 0;
@@ -255,53 +459,29 @@ function Card({
   const deskDim = useTransform(progress, (v) => above(v) * 0.22);
   const deskStillY = useTransform(progress, (v) => (arrived(i, v, count) >= 0.5 ? '0svh' : '110svh'));
 
-  // Mobile: full-screen edge-to-edge card sliding cleanly to the LEFT (-100%) as new card enters from RIGHT (+100% -> 0%)
-  const mobX = useTransform(progress, (v) => `${(i - v * span) * 100}%`);
-  const mobStillX = useTransform(progress, (v) => `${(i - Math.round(v * span)) * 100}%`);
-
-  const displayTech = (p.technologies ?? []).slice(0, isMobile ? 4 : 5);
+  const displayTech = (p.technologies ?? []).slice(0, 5);
 
   return (
     <motion.article
       aria-label={`${p.name}: ${p.summary}`}
-      className={cn(
-        'col-start-1 row-start-1',
-        isMobile
-          ? 'h-full w-full will-change-transform'
-          : 'h-[min(78svh,760px)] w-[min(100%,calc(78svh*16/9),1520px)] origin-[50%_25%] will-change-[transform,filter]'
-      )}
-      style={
-        isMobile
-          ? { x: still ? mobStillX : mobX, y: 0, rotateX: 0, scale: 1, filter: 'none', zIndex: i + 1 }
-          : { x: 0, zIndex: i + 1, ...(still ? { y: deskStillY, filter: 'none' } : { y: deskY, rotateX: deskRotateX, scale: deskScale, filter: deskFilter }) }
-      }
+      className="col-start-1 row-start-1 h-[min(78svh,760px)] w-[min(100%,calc(78svh*16/9),1520px)] origin-[50%_25%] will-change-[transform,filter]"
+      style={{
+        x: 0,
+        zIndex: i + 1,
+        ...(still
+          ? { y: deskStillY, filter: 'none' }
+          : { y: deskY, rotateX: deskRotateX, scale: deskScale, filter: deskFilter }),
+      }}
     >
       <div
-        className={cn(
-          'group relative h-full w-full overflow-hidden bg-[#0d1025]',
-          isMobile
-            ? 'rounded-none border-0'
-            : 'rounded-none border border-white/[0.12] shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95)]'
-        )}
+        className="group relative h-full w-full overflow-hidden rounded-none border border-white/[0.12] bg-[#0d1025] shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95)]"
         style={{ background: '#0d1025' }}
       >
         {/* Split project card: editorial copy on the left, project visual on the right */}
-        <div
-          className={cn(
-            'grid h-full w-full',
-            isMobile
-              ? 'grid-rows-[minmax(0,46%)_minmax(0,54%)]'
-              : 'grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]'
-          )}
-        >
+        <div className="grid h-full w-full grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           {/* Left: project details */}
-          <div
-            className={cn(
-              'relative z-10 flex min-h-0 flex-col justify-center bg-[#0d1025]',
-              isMobile ? 'px-5 py-6' : 'px-8 py-10 sm:px-10 lg:px-14 xl:px-16'
-            )}
-          >
-            <div className={cn('max-w-xl', isMobile ? 'max-h-full overflow-hidden' : '')}>
+          <div className="relative z-10 flex min-h-0 flex-col justify-center bg-[#0d1025] px-8 py-10 sm:px-10 lg:px-14 xl:px-16">
+            <div className="max-w-xl">
               {p.meta && (
                 <div className="mb-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 sm:text-[11px]">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
@@ -313,12 +493,12 @@ function Card({
                 {p.name}
               </h3>
 
-              <p className={cn('max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-lg', isMobile ? 'mt-3 line-clamp-3' : 'mt-5')}>
+              <p className="mt-5 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-lg">
                 {p.summary}
               </p>
 
               {displayTech.length > 0 && (
-                <div className={cn('flex flex-wrap gap-2', isMobile ? 'mt-4' : 'mt-7')}>
+                <div className="mt-7 flex flex-wrap gap-2">
                   {displayTech.map((tech, idx) => (
                     <span
                       key={idx}
@@ -330,7 +510,7 @@ function Card({
                 </div>
               )}
 
-              <div className={cn('flex items-center gap-3', isMobile ? 'mt-5' : 'mt-8')}>
+              <div className="mt-8 flex items-center gap-3">
                 {onSelect && (
                   <button
                     type="button"
@@ -361,8 +541,7 @@ function Card({
             type="button"
             onClick={() => onSelect?.(p)}
             className={cn(
-              'relative min-h-0 overflow-hidden border-white/[0.12] bg-[#0d1025]',
-              isMobile ? 'border-t' : 'border-l',
+              'relative min-h-0 overflow-hidden border-l border-white/[0.12] bg-[#0d1025]',
               onSelect ? 'cursor-pointer' : 'cursor-default'
             )}
             aria-label={`${p.name}: ${p.summary}`}
@@ -386,13 +565,11 @@ function Card({
         </div>
 
         {/* Desktop depth dimming when covered by next card */}
-        {!isMobile && (
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-[12] bg-[#050506]"
-            style={{ opacity: still ? 0 : deskDim }}
-          />
-        )}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[12] bg-[#050506]"
+          style={{ opacity: still ? 0 : deskDim }}
+        />
       </div>
     </motion.article>
   );
