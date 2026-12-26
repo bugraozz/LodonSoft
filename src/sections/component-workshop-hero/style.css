@@ -343,7 +343,7 @@
 
   @media (max-width: 760px) {
     #hero { padding-bottom: 40px; }
-    .hero-content { padding: 112px 16px 0; }
+    .hero-content { padding: calc(112px + env(safe-area-inset-top, 0px)) 16px 0; }
     h1 { font-size: 36px; line-height: 44px; }
     .intro-copy { margin-bottom: 28px; }
     .cta-row { margin-bottom: 24px; }

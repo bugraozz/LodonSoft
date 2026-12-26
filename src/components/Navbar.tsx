@@ -1,19 +1,51 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Menu, X } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { theme, toggleTheme, t, activeView, setActiveView, isMobileDeckActive } = useApp();
+  const { t, activeView, setActiveView, isMobileDeckActive } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastHeroTop, setIsPastHeroTop] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const hideForMobileDeck = isMobileDeckActive && activeView === 'home' && !mobileMenuOpen;
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 8);
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 8);
+      setIsPastHeroTop(window.scrollY > 260);
+    };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeMeta) return;
+    const isHeroTop = activeView === 'home' && !isPastHeroTop;
+    themeMeta.setAttribute('content', isHeroTop ? '#c81e37' : '#0d1025');
+  }, [activeView, isPastHeroTop]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const handleNavClick = (view: 'home' | 'booking', anchorId?: string) => {
     setActiveView(view);
@@ -36,12 +68,13 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter,transform,opacity] duration-300 ${
+      ref={headerRef}
+      className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter,transform,opacity] duration-300 ${
         hideForMobileDeck
           ? '-translate-y-full opacity-0 pointer-events-none md:translate-y-0 md:opacity-100 md:pointer-events-auto'
           : 'translate-y-0 opacity-100'
       } ${
-        isScrolled
+        isScrolled || mobileMenuOpen
           ? 'bg-[#0d1025]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_-12px_rgba(0,0,0,0.9)]'
           : 'bg-transparent border-b border-transparent'
       }`}
@@ -106,42 +139,31 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-white/[0.08] bg-[#0a0b0e] px-4 pt-3 pb-6 space-y-3">
+        <div className="md:hidden border-b border-white/[0.12] bg-[#0d1025]/92 backdrop-blur-xl px-4 pt-3 pb-5 space-y-2 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.75)]">
           <button
             onClick={() => handleNavClick('home', 'services')}
-            className="block w-full text-left py-2 text-[#8a8f98] hover:text-white font-medium text-sm"
+            className="block w-full text-left py-2.5 text-[#c4cad4] hover:text-white font-medium text-sm transition-colors"
           >
             {t.nav.services}
           </button>
           <button
             onClick={() => handleNavClick('home', 'projects')}
-            className="block w-full text-left py-2 text-[#8a8f98] hover:text-white font-medium text-sm"
+            className="block w-full text-left py-2.5 text-[#c4cad4] hover:text-white font-medium text-sm transition-colors"
           >
             {t.nav.projects}
           </button>
           <button
             onClick={() => handleNavClick('home', 'testimonials')}
-            className="block w-full text-left py-2 text-[#8a8f98] hover:text-white font-medium text-sm"
+            className="block w-full text-left py-2.5 text-[#c4cad4] hover:text-white font-medium text-sm transition-colors"
           >
             {t.nav.testimonials}
           </button>
           <button
             onClick={() => handleNavClick('booking')}
-            className="block w-full text-left py-2 text-[#8a8f98] hover:text-white font-medium text-sm"
+            className="block w-full text-left py-2.5 text-[#c4cad4] hover:text-white font-medium text-sm transition-colors"
           >
             {t.nav.booking}
           </button>
-          <div className="pt-3 border-t border-white/[0.08] flex items-center justify-end">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={toggleTheme}
-                className="flex items-center gap-1.5 text-xs text-[#8a8f98] hover:text-white"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)] animate-pulse"></span>
-                <span className="font-mono text-[11px]">Koyu tema</span>
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </header>

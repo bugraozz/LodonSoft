@@ -36,7 +36,7 @@ export const Hero: React.FC = () => {
   };
 
   return (
-    <div className="component-workshop-hero-root -mt-16">
+    <div className="component-workshop-hero-root -mt-[calc(4rem+env(safe-area-inset-top))]">
       <ComponentWorkshopHero
         media={HERO_SCREEN_MEDIA}
         onBookingClick={() => scrollToSection('booking', 'booking')}
