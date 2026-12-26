@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -36,15 +36,8 @@ const LegalModal = lazy(() =>
 const MainLayout: React.FC = () => {
   const { activeView, systemSettings, isSurveyModalOpen, legalModal } = useApp();
   const publicView = activeView === 'admin' ? 'home' : activeView;
-  const adminRoute = isAdminRoute();
 
-  useEffect(() => {
-    if (!adminRoute) return;
-    document.documentElement.style.backgroundColor = '#0d1025';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0d1025');
-  }, [adminRoute]);
-
-  if (adminRoute) {
+  if (isAdminRoute()) {
     return (
       <Suspense
         fallback={

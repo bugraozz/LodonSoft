@@ -343,17 +343,9 @@
 
   @media (max-width: 760px) {
     #hero { padding-bottom: 40px; }
-    #hero::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 84px;
-      background: linear-gradient(to bottom, #c81e37 0%, rgba(200, 30, 55, 0.58) 38%, rgba(200, 30, 55, 0) 100%);
-      pointer-events: none;
-      z-index: 2;
-    }
+    .background > div:nth-child(1) { width: 820px; height: 820px; left: -45%; top: -460px; }
+    .background > div:nth-child(2) { width: 920px; height: 920px; left: 50%; transform: translateX(-50%); top: -490px; }
+    .background > div:nth-child(3) { width: 820px; height: 820px; right: -45%; top: -460px; }
     .hero-content { padding: calc(112px + env(safe-area-inset-top, 0px)) 16px 0; }
     h1 { font-size: 36px; line-height: 44px; }
     .intro-copy { margin-bottom: 28px; }

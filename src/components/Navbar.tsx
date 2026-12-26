@@ -6,28 +6,16 @@ export const Navbar: React.FC = () => {
   const { t, activeView, setActiveView } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isPastHeroTop, setIsPastHeroTop] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 8);
-      setIsPastHeroTop(window.scrollY > 260);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  useEffect(() => {
-    const isHeroTop = activeView === 'home' && !isPastHeroTop;
-    const targetColor = isHeroTop ? '#c81e37' : '#0d1025';
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) {
-      themeMeta.setAttribute('content', targetColor);
-    }
-    document.documentElement.style.backgroundColor = targetColor;
-  }, [activeView, isPastHeroTop]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
