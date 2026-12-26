@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { Iphone16Pro } from '@/components/ui/iphone-16-pro';
 import SpecularButton from '@/components/ui/specular-button';
-import { TopRightPeeker } from './HeroCharacters';
 
 function Stars() {
   return (
@@ -146,47 +145,6 @@ function SyncedStageMedia({ media }) {
 export default function App(props = {}) {
   const { media, onBookingClick, onQuoteClick, onServicesClick, onProjectsClick } = props;
   const browserUrl = media?.browserUrl || 'lodonsoft.com';
-  const heroRef = useRef(null);
-  const rafRef = useRef(null);
-  const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const heroEl = heroRef.current;
-    if (!heroEl) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
-    const handleMouseMove = (e) => {
-      if (rafRef.current) return;
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = null;
-        const rect = heroEl.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        setEyeOffset({
-          x: Math.max(-1, Math.min(1, nx)),
-          y: Math.max(-1, Math.min(1, ny)),
-        });
-      });
-    };
-
-    const handleMouseLeave = () => {
-      setEyeOffset({ x: 0, y: 0 });
-    };
-
-    heroEl.addEventListener('mousemove', handleMouseMove, { passive: true });
-    heroEl.addEventListener('mouseleave', handleMouseLeave);
-
-    return () => {
-      heroEl.removeEventListener('mousemove', handleMouseMove);
-      heroEl.removeEventListener('mouseleave', handleMouseLeave);
-      if (rafRef.current) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-    };
-  }, []);
 
   function handleAction(e, callback, fallbackId) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
@@ -199,7 +157,7 @@ export default function App(props = {}) {
   }
 
   return (
-    <main id="hero" ref={heroRef}>
+    <main id="hero">
       <div className="background">
         <div />
         <div />
@@ -263,7 +221,6 @@ export default function App(props = {}) {
         </div>
 
         <div className="browser-showcase">
-          <TopRightPeeker eyeOffset={eyeOffset} />
           <div className="browser-window">
             <div className="browser-bar">
               <div>

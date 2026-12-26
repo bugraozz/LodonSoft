@@ -38,7 +38,7 @@ export const Navbar: React.FC = () => {
     <header
       className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter,transform,opacity] duration-300 ${
         hideForMobileDeck
-          ? '-translate-y-full opacity-0 pointer-events-none sm:translate-y-0 sm:opacity-100 sm:pointer-events-auto'
+          ? '-translate-y-full opacity-0 pointer-events-none md:translate-y-0 md:opacity-100 md:pointer-events-auto'
           : 'translate-y-0 opacity-100'
       } ${
         isScrolled

@@ -65,11 +65,11 @@ export function ProjectDeck({
   const reduce = useReducedMotion() ?? false;
   const count = projects.length;
   const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
+    const mq = window.matchMedia('(max-width: 767px)');
     const update = () => setIsMobile(mq.matches);
     update();
     mq.addEventListener('change', update);
@@ -122,13 +122,15 @@ export function ProjectDeck({
       <section
         ref={deck}
         className={cn('relative w-full', className)}
-        style={{ height: `${Math.max(1, count) * (isMobile ? 95 : 100)}svh` }}
+        style={{ height: `${Math.max(1, count) * 100}${isMobile ? 'dvh' : 'svh'}` }}
         aria-label="Projeler"
       >
         <div
           className={cn(
-            'sticky top-0 grid h-[100svh] place-items-center overflow-hidden',
-            isMobile ? 'px-0 pt-0 pb-0' : 'px-6 pt-16 pb-10 sm:px-10 lg:px-14 [perspective:1800px]'
+            'sticky top-0 grid w-full place-items-center overflow-hidden',
+            isMobile
+              ? 'h-[100dvh] min-h-[100svh] px-0 pt-0 pb-0'
+              : 'h-[100svh] px-6 pt-16 pb-10 sm:px-10 lg:px-14 [perspective:1800px]'
           )}
           style={{ background: ground }}
         >
@@ -265,7 +267,7 @@ function Card({
       className={cn(
         'col-start-1 row-start-1',
         isMobile
-          ? 'h-[100svh] w-screen will-change-transform'
+          ? 'h-full w-full will-change-transform'
           : 'h-[min(78svh,760px)] w-[min(100%,calc(78svh*16/9),1520px)] origin-[50%_25%] will-change-[transform,filter]'
       )}
       style={
@@ -288,7 +290,7 @@ function Card({
           className={cn(
             'grid h-full w-full',
             isMobile
-              ? 'grid-rows-[44%_56%]'
+              ? 'grid-rows-[minmax(0,46%)_minmax(0,54%)]'
               : 'grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]'
           )}
         >
@@ -311,7 +313,7 @@ function Card({
                 {p.name}
               </h3>
 
-              <p className="mt-5 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-lg">
+              <p className={cn('max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-lg', isMobile ? 'mt-3 line-clamp-3' : 'mt-5')}>
                 {p.summary}
               </p>
 

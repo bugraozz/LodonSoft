@@ -289,9 +289,10 @@
 
   .phone-iphone {
     position: absolute;
-    right: 36px;
-    top: 50%;
-    transform: translateY(-50%);
+    right: 20px;
+    top: auto;
+    bottom: 16px;
+    transform: none;
     width: 280px;
     aspect-ratio: 1 / 2;
     z-index: 4;
@@ -325,7 +326,8 @@
     .stat { display: none; }
     .workshop { height: 560px; }
     .phone-iphone {
-      right: 24px;
+      right: 16px;
+      bottom: 12px;
       width: 220px;
     }
     .hero-peeker-top-right {
@@ -341,7 +343,7 @@
 
   @media (max-width: 760px) {
     #hero { padding-bottom: 40px; }
-    .hero-content { padding: 64px 16px 0; }
+    .hero-content { padding: 112px 16px 0; }
     h1 { font-size: 36px; line-height: 44px; }
     .intro-copy { margin-bottom: 28px; }
     .cta-row { margin-bottom: 24px; }
@@ -364,8 +366,10 @@
     .browser-bar > span { width: 136px; height: 20px; line-height: 20px; font-size: 11px; }
     .workshop { height: 400px; }
     .phone-iphone {
-      right: 14px;
-      top: 50%;
+      right: 10px;
+      top: auto;
+      bottom: 10px;
+      transform: none;
       width: 146px;
     }
   }
