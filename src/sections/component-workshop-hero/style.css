@@ -343,6 +343,17 @@
 
   @media (max-width: 760px) {
     #hero { padding-bottom: 40px; }
+    #hero::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 84px;
+      background: linear-gradient(to bottom, #c81e37 0%, rgba(200, 30, 55, 0.58) 38%, rgba(200, 30, 55, 0) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
     .hero-content { padding: calc(112px + env(safe-area-inset-top, 0px)) 16px 0; }
     h1 { font-size: 36px; line-height: 44px; }
     .intro-copy { margin-bottom: 28px; }

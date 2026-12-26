@@ -383,10 +383,11 @@ export const BookingQuoteSection: React.FC = () => {
 
                 {/* Date Picker */}
                 <div className="min-w-0">
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
+                  <label htmlFor="apt-date" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-2">
                     {t.booking.dateLabel}
                   </label>
                   <input
+                    id="apt-date"
                     type="date"
                     value={aptDate}
                     onChange={(e) => setAptDate(e.target.value)}
@@ -421,10 +422,11 @@ export const BookingQuoteSection: React.FC = () => {
               {/* Contact Details */}
               <div className="pt-4 border-t border-white/[0.12] grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="apt-name" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.nameLabel} *
                   </label>
                   <input
+                    id="apt-name"
                     type="text"
                     required
                     value={aptName}
@@ -434,10 +436,11 @@ export const BookingQuoteSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="apt-company" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.companyLabel}
                   </label>
                   <input
+                    id="apt-company"
                     type="text"
                     value={aptCompany}
                     onChange={(e) => setAptCompany(e.target.value)}
@@ -446,10 +449,11 @@ export const BookingQuoteSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="apt-email" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.emailLabel} *
                   </label>
                   <input
+                    id="apt-email"
                     type="email"
                     required
                     value={aptEmail}
@@ -459,10 +463,11 @@ export const BookingQuoteSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="apt-phone" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.phoneLabel} *
                   </label>
                   <input
+                    id="apt-phone"
                     type="tel"
                     required
                     value={aptPhone}
@@ -475,10 +480,11 @@ export const BookingQuoteSection: React.FC = () => {
 
               {/* Notes */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                <label htmlFor="apt-notes" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                   {t.booking.notesLabel}
                 </label>
                 <textarea
+                  id="apt-notes"
                   rows={2}
                   value={aptNotes}
                   onChange={(e) => setAptNotes(e.target.value)}
@@ -614,10 +620,11 @@ export const BookingQuoteSection: React.FC = () => {
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                <label htmlFor="quote-description" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                   {t.booking.descriptionLabel} *
                 </label>
                 <textarea
+                  id="quote-description"
                   rows={3}
                   required
                   value={quoteDescription}
@@ -630,10 +637,11 @@ export const BookingQuoteSection: React.FC = () => {
               {/* Contact Info */}
               <div className="pt-4 border-t border-white/[0.12] grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="quote-name" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.nameLabel} *
                   </label>
                   <input
+                    id="quote-name"
                     type="text"
                     required
                     value={quoteName}
@@ -643,10 +651,11 @@ export const BookingQuoteSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="quote-company" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.companyLabel}
                   </label>
                   <input
+                    id="quote-company"
                     type="text"
                     value={quoteCompany}
                     onChange={(e) => setQuoteCompany(e.target.value)}
@@ -655,10 +664,11 @@ export const BookingQuoteSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="quote-email" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.emailLabel} *
                   </label>
                   <input
+                    id="quote-email"
                     type="email"
                     required
                     value={quoteEmail}
@@ -668,10 +678,11 @@ export const BookingQuoteSection: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
+                  <label htmlFor="quote-phone" className="block text-xs font-semibold text-[#8a8f98] uppercase tracking-wider mb-1.5">
                     {t.booking.phoneLabel} *
                   </label>
                   <input
+                    id="quote-phone"
                     type="tel"
                     required
                     value={quotePhone}

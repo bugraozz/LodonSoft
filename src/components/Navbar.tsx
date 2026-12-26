@@ -89,6 +89,8 @@ export const Navbar: React.FC = () => {
             <img
               src="/lodonsoft-wordmark.png"
               alt="Lodonsoft"
+              width={1929}
+              height={561}
               className="h-auto w-32 sm:w-36"
             />
           </button>

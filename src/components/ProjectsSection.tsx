@@ -49,8 +49,8 @@ export const ProjectsSection: React.FC = () => {
             {t.projects.sectionSubtitle}
           </p>
 
-          <div className="mt-6 flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.18em] text-[#5c6068]">
-            <ChevronsDown className="w-4 h-4 animate-bounce text-[#8a8f98]" />
+          <div className="mt-6 flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.18em] text-[#9ca3af]">
+            <ChevronsDown className="w-4 h-4 animate-bounce text-[#9ca3af]" />
             <span>Kaydırarak projeleri keşfedin</span>
           </div>
         </motion.div>

@@ -39,7 +39,7 @@ export const ServicesSection: React.FC = () => {
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-3xl mb-14 sm:mb-20"
         >
-          <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#62666d] mb-3">
+          <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#9ca3af] mb-3">
             KABİLİYETLER & SİSTEMLER
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-tight leading-[1.12] text-[#f7f8f8] text-balance">
@@ -84,14 +84,14 @@ export const ServicesSection: React.FC = () => {
               >
                 {/* Top Figure Label */}
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#62666d]">
+                  <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-[#9ca3af]">
                     <span
                       className="h-1.5 w-1.5 rounded-full"
                       style={{ backgroundColor: accent }}
                     />
                     {figNumber}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#5c6068]" />
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#9ca3af]" />
                 </div>
 
                 {/* Isometric 3D Glass Stage */}

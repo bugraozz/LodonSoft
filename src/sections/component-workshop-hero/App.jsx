@@ -102,7 +102,7 @@ function SyncedStageMedia({ media }) {
         <div className="desktop-vignette" />
       </div>
 
-      <div className="phone-iphone" aria-label="iPhone 16 Pro mobil önizlemesi">
+      <div className="phone-iphone" role="region" aria-label="iPhone 16 Pro mobil önizlemesi">
         <div className="phone-screen-layer">
           {isVideo ? (
             <video
