@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { Iphone16Pro } from '@/components/ui/iphone-16-pro';
 import SpecularButton from '@/components/ui/specular-button';
@@ -17,19 +17,38 @@ function Stars() {
 
 /**
  * @param {{
- *   type?: 'video' | 'image';
- *   src?: string;
- *   mobileSrc?: string;
- *   poster?: string;
- *   alt?: string;
- *   browserUrl?: string;
- * }} media
+ *   media?: {
+ *     type?: 'slideshow' | 'video' | 'image';
+ *     slides?: Array<{
+ *       id: string;
+ *       label: string;
+ *       desktopSrc: string;
+ *       mobileSrc: string;
+ *       browserUrl?: string;
+ *       alt?: string;
+ *     }>;
+ *     intervalMs?: number;
+ *     src?: string;
+ *     mobileSrc?: string;
+ *     poster?: string;
+ *     alt?: string;
+ *     browserUrl?: string;
+ *   };
+ *   activeSlide?: number;
+ *   isPaused?: boolean;
+ *   onSelectSlide?: (index: number) => void;
+ *   onPrevSlide?: () => void;
+ *   onNextSlide?: () => void;
+ *   onPauseChange?: (paused: boolean) => void;
+ * }} props
  */
-function SyncedStageMedia({ media }) {
+function SyncedStageMedia({ media, activeSlide = 0 }) {
   const desktopVideoRef = useRef(null);
   const phoneVideoRef = useRef(null);
 
-  const isVideo = media?.type === 'video';
+  const slides = Array.isArray(media?.slides) ? media.slides : [];
+  const isSlideshow = media?.type === 'slideshow' && slides.length > 0;
+  const isVideo = !isSlideshow && media?.type === 'video';
   const desktopSrc = media?.src || '/reel.mp4';
   const mobileSrc = media?.mobileSrc || desktopSrc;
   const poster = media?.poster || '/mockups/desktop-screen.jpg';
@@ -84,7 +103,18 @@ function SyncedStageMedia({ media }) {
   return (
     <div className="workshop-stage">
       <div className="desktop-viewport">
-        {isVideo ? (
+        {isSlideshow ? (
+          slides.map((slide, idx) => (
+            <img
+              key={slide.id}
+              className={`stage-media slide-layer${idx === activeSlide ? ' is-active' : ''}`}
+              src={slide.desktopSrc}
+              alt={slide.alt || slide.label}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          ))
+        ) : isVideo ? (
           <video
             ref={desktopVideoRef}
             className="stage-media"
@@ -104,7 +134,18 @@ function SyncedStageMedia({ media }) {
 
       <div className="phone-iphone" role="region" aria-label="iPhone 16 Pro mobil önizlemesi">
         <div className="phone-screen-layer">
-          {isVideo ? (
+          {isSlideshow ? (
+            slides.map((slide, idx) => (
+              <img
+                key={slide.id}
+                className={`stage-media phone-slide-img slide-layer${idx === activeSlide ? ' is-active' : ''}`}
+                src={slide.mobileSrc || slide.desktopSrc}
+                alt={`${slide.alt || slide.label} (Mobil)`}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            ))
+          ) : isVideo ? (
             <video
               ref={phoneVideoRef}
               className="stage-media"
@@ -129,7 +170,16 @@ function SyncedStageMedia({ media }) {
 /**
  * @param {{
  *   media?: {
- *     type?: 'video' | 'image';
+ *     type?: 'slideshow' | 'video' | 'image';
+ *     slides?: Array<{
+ *       id: string;
+ *       label: string;
+ *       desktopSrc: string;
+ *       mobileSrc: string;
+ *       browserUrl?: string;
+ *       alt?: string;
+ *     }>;
+ *     intervalMs?: number;
  *     src?: string;
  *     mobileSrc?: string;
  *     poster?: string;
@@ -143,8 +193,23 @@ function SyncedStageMedia({ media }) {
  * }} [props]
  */
 export default function App(props = {}) {
-  const { media, onBookingClick, onQuoteClick, onServicesClick, onProjectsClick } = props;
-  const browserUrl = media?.browserUrl || 'lodonsoft.com';
+  const { media, onBookingClick, onQuoteClick } = props;
+  const slides = Array.isArray(media?.slides) ? media.slides : [];
+  const isSlideshow = media?.type === 'slideshow' && slides.length > 0;
+  const intervalMs = media?.intervalMs || 5200;
+
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    if (!isSlideshow || slides.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [isSlideshow, slides.length, intervalMs]);
+
+  const currentSlide = isSlideshow ? slides[activeSlide] || slides[0] : null;
+  const browserUrl = currentSlide?.browserUrl || media?.browserUrl || 'lodonsoft.com';
 
   function handleAction(e, callback, fallbackId) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
@@ -233,7 +298,7 @@ export default function App(props = {}) {
               <div />
             </div>
             <div className="workshop">
-              <SyncedStageMedia media={media} />
+              <SyncedStageMedia media={media} activeSlide={activeSlide} />
             </div>
           </div>
         </div>

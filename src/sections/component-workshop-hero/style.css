@@ -26,6 +26,11 @@
   46%, 94% { transform: scaleY(0.08); }
 }
 
+@keyframes reelPan {
+  0% { transform: scale(1.01) translate3d(0, 0, 0); }
+  100% { transform: scale(1.055) translate3d(-0.6%, -0.6%, 0); }
+}
+
 @scope (.component-workshop-hero-root) {
   :where(ol, ul, menu) {
     list-style: revert;
@@ -238,7 +243,20 @@
   .browser-bar i:nth-child(2) { background: #ffbe00; }
   .browser-bar i:nth-child(3) { background: #1cc863; }
   .browser-bar div span { margin-left: 16px; font-size: 20px; word-spacing: 5px; font-weight: 200; white-space: nowrap; }
-  .browser-bar > span { width: 208px; height: 24px; text-align: center; background: #ffffff33; border-radius: 4px; line-height: 24px; flex-shrink: 0; }
+  .browser-bar > span {
+    min-width: 224px;
+    max-width: 320px;
+    padding: 0 14px;
+    height: 24px;
+    text-align: center;
+    background: #ffffff33;
+    border-radius: 4px;
+    line-height: 24px;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   .workshop {
     position: relative;
@@ -274,6 +292,26 @@
     object-position: center;
   }
 
+  .slide-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+
+  .slide-layer.is-active {
+    opacity: 1;
+    z-index: 1;
+    animation: reelPan 5.6s ease-out forwards;
+  }
+
+  .phone-slide-img {
+    object-position: top center;
+  }
+
   .sync-motion-media {
     animation: syncMediaMotion 14s ease-in-out infinite alternate;
     will-change: transform;
@@ -282,10 +320,21 @@
   .desktop-vignette {
     position: absolute;
     inset: 0;
+    z-index: 2;
     pointer-events: none;
     background:
       linear-gradient(90deg, transparent 58%, rgba(7, 10, 24, 0.45) 100%),
       radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04), transparent 60%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide-layer {
+      transition: opacity 0.25s ease;
+      transform: none;
+    }
+    .slide-layer.is-active {
+      animation: none;
+    }
   }
 
   .phone-iphone {
@@ -368,7 +417,7 @@
     .browser-bar > div { padding-left: 10px; gap: 5px; }
     .browser-bar i { width: 8px; height: 8px; }
     .browser-bar div span { margin-left: 8px; font-size: 14px; word-spacing: 2px; }
-    .browser-bar > span { width: 136px; height: 20px; line-height: 20px; font-size: 11px; }
+    .browser-bar > span { min-width: 150px; max-width: 196px; height: 20px; line-height: 20px; font-size: 11px; padding: 0 8px; }
     .workshop { height: 360px; }
     .phone-iphone {
       right: 10px;

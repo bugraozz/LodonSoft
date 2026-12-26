@@ -3,24 +3,33 @@ import { useApp } from '../context/AppContext';
 import ComponentWorkshopHero from '../sections/component-workshop-hero/App.jsx';
 import '../sections/component-workshop-hero/style.css';
 
-// Kendi video veya görselinizi public/ klasörüne koyup buradan değiştirebilirsiniz.
-// type: 'video' için src: '/reel.mp4' (veya '/mockups/demo.mp4')
-// type: 'image' için src: '/mockups/desktop-screen.jpg'
-// İsteğe bağlı olarak mobileSrc verirseniz telefon içinde o medya, boş bırakırsanız aynı medya ikisinde senkron oynar.
-export const HERO_SCREEN_MEDIA: {
-  type: 'video' | 'image';
-  src: string;
+export interface HeroSlideItem {
+  id: string;
+  label: string;
+  desktopSrc: string;
+  mobileSrc: string;
+  browserUrl: string;
+  alt: string;
+}
+
+export interface HeroScreenMediaConfig {
+  type: 'slideshow' | 'video' | 'image';
+  slides?: HeroSlideItem[];
+  intervalMs?: number;
+  src?: string;
   poster?: string;
   mobileSrc?: string;
   browserUrl?: string;
   alt?: string;
-} = {
-  type: 'video',
-  src: '/reel.mp4',
-  poster: '/mockups/desktop-screen.jpg',
-  mobileSrc: '',
+}
+
+// Hero masaüstü ekranı ve iPhone 16 Pro için senkronize profesyonel 3D ana görsel.
+export const HERO_SCREEN_MEDIA: HeroScreenMediaConfig = {
+  type: 'image',
+  src: '/mockups/hero-visual-desktop.jpg',
+  mobileSrc: '/mockups/hero-visual-mobile.jpg',
   browserUrl: 'lodonsoft.com',
-  alt: 'Lodonsoft yazılım ve dijital ürün vitrini',
+  alt: 'Lodonsoft yazılım mühendisliği ve dijital mimari vitrini',
 };
 
 export const Hero: React.FC = () => {
