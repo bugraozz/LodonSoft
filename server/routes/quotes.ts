@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { readDb, writeDb } from '../db';
+import { dispatchQuoteNotifications } from '../services/notifications';
 
 export const quotesRouter = Router();
 
@@ -32,16 +33,23 @@ quotesRouter.post('/', (req: Request, res: Response) => {
     return;
   }
 
+  const email = String(body.email).trim();
+  const phone = String(body.phone).trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160 || phone.length > 40) {
+    res.status(400).json({ error: 'Lütfen geçerli bir e-posta adresi ve telefon numarası girin.' });
+    return;
+  }
+
   const newQuote = {
-    clientName: String(body.clientName).trim(),
-    companyName: typeof body.companyName === 'string' ? body.companyName.trim() : '',
-    email: String(body.email).trim(),
-    phone: String(body.phone).trim(),
+    clientName: String(body.clientName).trim().slice(0, 120),
+    companyName: typeof body.companyName === 'string' ? body.companyName.trim().slice(0, 120) : '',
+    email,
+    phone,
     selectedServices: body.selectedServices,
-    budgetRange: String(body.budgetRange).trim(),
-    targetTimeline: String(body.targetTimeline).trim(),
+    budgetRange: String(body.budgetRange).trim().slice(0, 100),
+    targetTimeline: String(body.targetTimeline).trim().slice(0, 100),
     features: body.features,
-    description: String(body.description).trim(),
+    description: String(body.description).trim().slice(0, 3000),
     id: 'q-' + Date.now(),
     trackingCode: 'LOD-Q-' + Math.floor(1000 + Math.random() * 9000),
     createdAt: new Date().toISOString(),
@@ -49,6 +57,7 @@ quotesRouter.post('/', (req: Request, res: Response) => {
   };
   db.quotes.unshift(newQuote);
   writeDb(db);
+  void dispatchQuoteNotifications(db.settings, newQuote);
   res.status(201).json(newQuote);
 });
 

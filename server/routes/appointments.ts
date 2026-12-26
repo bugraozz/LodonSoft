@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { readDb, writeDb } from '../db';
+import { dispatchAppointmentNotifications } from '../services/notifications';
 
 export const appointmentsRouter = Router();
 
@@ -34,17 +35,24 @@ appointmentsRouter.post('/', (req: Request, res: Response) => {
     return;
   }
 
+  const email = String(body.email).trim();
+  const phone = String(body.phone).trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160 || phone.length > 40) {
+    res.status(400).json({ error: 'Lütfen geçerli bir e-posta adresi ve telefon numarası girin.' });
+    return;
+  }
+
   const newApt = {
-    clientName: String(body.clientName).trim(),
-    companyName: typeof body.companyName === 'string' ? body.companyName.trim() : '',
-    email: String(body.email).trim(),
-    phone: String(body.phone).trim(),
-    serviceId: String(body.serviceId),
-    serviceName: String(body.serviceName).trim(),
-    date: String(body.date),
-    timeSlot: String(body.timeSlot),
+    clientName: String(body.clientName).trim().slice(0, 120),
+    companyName: typeof body.companyName === 'string' ? body.companyName.trim().slice(0, 120) : '',
+    email,
+    phone,
+    serviceId: String(body.serviceId).slice(0, 64),
+    serviceName: String(body.serviceName).trim().slice(0, 160),
+    date: String(body.date).slice(0, 32),
+    timeSlot: String(body.timeSlot).slice(0, 32),
     meetingType: body.meetingType,
-    notes: typeof body.notes === 'string' ? body.notes.trim() : '',
+    notes: typeof body.notes === 'string' ? body.notes.trim().slice(0, 2000) : '',
     id: 'apt-' + Date.now(),
     trackingCode: 'LOD-APP-' + Math.floor(1000 + Math.random() * 9000),
     createdAt: new Date().toISOString(),
@@ -52,6 +60,7 @@ appointmentsRouter.post('/', (req: Request, res: Response) => {
   };
   db.appointments.unshift(newApt);
   writeDb(db);
+  void dispatchAppointmentNotifications(db.settings, newApt);
   res.status(201).json(newApt);
 });
 

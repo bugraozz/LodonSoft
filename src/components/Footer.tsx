@@ -9,21 +9,21 @@ export const Footer: React.FC = () => {
   const phone = systemSettings?.phone || '+90 (212) 890 40 50';
 
   return (
-    <footer className="relative bg-[#0d1025] text-[#c4cad4] overflow-hidden selection:bg-white/20 selection:text-white">
+    <footer className="relative mt-auto bg-[#0d1025] text-[#c4cad4] overflow-hidden selection:bg-white/20 selection:text-white">
       {/* Clean #ef223a horizon glow concentrated strictly along the bottom edge */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute left-1/2 -translate-x-1/2 bottom-[-220px] h-[360px] w-[125%] max-w-[1600px] rounded-full opacity-85"
+          className="absolute left-1/2 -translate-x-1/2 bottom-[-150px] sm:bottom-[-220px] h-[300px] sm:h-[360px] w-[170%] sm:w-[125%] max-w-[1600px] rounded-full opacity-90"
           style={{
             backgroundImage:
-              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.72), rgba(239, 34, 58, 0.22) 55%, rgba(239, 34, 58, 0) 100%)',
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.78), rgba(239, 34, 58, 0.28) 55%, rgba(239, 34, 58, 0) 100%)',
           }}
         />
         <div
-          className="absolute left-1/2 -translate-x-1/2 bottom-[-150px] h-[220px] w-[70%] max-w-[960px] rounded-full opacity-70"
+          className="absolute left-1/2 -translate-x-1/2 bottom-[-90px] sm:bottom-[-150px] h-[190px] sm:h-[220px] w-[115%] sm:w-[70%] max-w-[960px] rounded-full opacity-80"
           style={{
             backgroundImage:
-              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.65), rgba(239, 34, 58, 0) 100%)',
+              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.72), rgba(239, 34, 58, 0) 100%)',
           }}
         />
         {/* Keep upper portion 100% #0d1025 for a seamless transition from #booking */}
@@ -31,14 +31,12 @@ export const Footer: React.FC = () => {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(to bottom, #0d1025 0%, #0d1025 52%, rgba(13, 16, 37, 0.45) 76%, rgba(13, 16, 37, 0) 100%)',
+              'linear-gradient(to bottom, #0d1025 0%, #0d1025 46%, rgba(13, 16, 37, 0.42) 72%, rgba(13, 16, 37, 0) 100%)',
           }}
         />
       </div>
 
-     
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 sm:pb-32 lg:pb-40">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:pb-32 lg:pb-40">
         {/* Main Columns: Lodonsoft, İletişim */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 pb-12 border-b border-white/[0.10]">
           {/* Lodonsoft */}

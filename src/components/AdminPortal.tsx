@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { getPublicSiteHref } from '../config/admin';
 import { AdminDashboard } from './AdminDashboard';
 import { InvoiceModal } from './InvoiceModal';
 
@@ -320,7 +321,7 @@ export const AdminPortal: React.FC = () => {
               Lodonsoft · Admin
             </span>
             <a
-              href="/"
+              href={getPublicSiteHref()}
               className="inline-flex items-center gap-1.5 text-xs text-[#c4cad4] transition hover:text-white"
             >
               Ana siteye dön

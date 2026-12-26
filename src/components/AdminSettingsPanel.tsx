@@ -11,6 +11,7 @@ import {
   Mail,
   MessageSquareText,
   Save,
+  Send,
   Server,
   ShieldCheck,
   SlidersHorizontal,
@@ -221,6 +222,63 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   saveError,
 }) => {
   const [activeSection, setActiveSection] = useState<SectionKey>('general');
+  const [testSmsPhone, setTestSmsPhone] = useState('');
+  const [testSmsStatus, setTestSmsStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [isTestingSms, setIsTestingSms] = useState(false);
+
+  const [testEmailAddress, setTestEmailAddress] = useState('');
+  const [testEmailStatus, setTestEmailStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [isTestingEmail, setIsTestingEmail] = useState(false);
+
+  const handleTestSms = async () => {
+    setIsTestingSms(true);
+    setTestSmsStatus(null);
+    try {
+      const response = await fetch('/api/settings/test-sms', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: testSmsPhone || settings.phone, settings }),
+      });
+      const data = await response.json().catch(() => ({}));
+      setTestSmsStatus({
+        ok: response.ok && Boolean(data.ok),
+        text: data.detail || data.error || (response.ok ? 'Test SMS gönderildi.' : 'Test SMS başarısız.'),
+      });
+    } catch (error) {
+      setTestSmsStatus({
+        ok: false,
+        text: error instanceof Error ? error.message : 'Test SMS isteği başarısız oldu.',
+      });
+    } finally {
+      setIsTestingSms(false);
+    }
+  };
+
+  const handleTestEmail = async () => {
+    setIsTestingEmail(true);
+    setTestEmailStatus(null);
+    try {
+      const response = await fetch('/api/settings/test-email', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: testEmailAddress || settings.supportEmail, settings }),
+      });
+      const data = await response.json().catch(() => ({}));
+      setTestEmailStatus({
+        ok: response.ok && Boolean(data.ok),
+        text: data.detail || data.error || (response.ok ? 'Test e-postası gönderildi.' : 'Test e-postası başarısız.'),
+      });
+    } catch (error) {
+      setTestEmailStatus({
+        ok: false,
+        text: error instanceof Error ? error.message : 'Test e-posta isteği başarısız oldu.',
+      });
+    } finally {
+      setIsTestingEmail(false);
+    }
+  };
 
   const update = <K extends keyof SystemSettings>(key: K, value: SystemSettings[K]) => {
     onChange({ ...settings, [key]: value });
@@ -493,6 +551,35 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                     />
                   </Field>
                 </div>
+
+                <div className="mt-5 border-t border-white/[0.10] pt-4 space-y-2.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8a8f98]">
+                    SMS Bağlantı Testi
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="tel"
+                      value={testSmsPhone}
+                      onChange={(e) => setTestSmsPhone(e.target.value)}
+                      placeholder={settings.phone || '+90 5XX XXX XX XX'}
+                      className={`${inputClass} flex-1 font-mono`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleTestSms()}
+                      disabled={isTestingSms}
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border border-white/[0.18] bg-white/[0.06] px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/[0.12] disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>{isTestingSms ? 'Gönderiliyor...' : 'Test SMS Gönder'}</span>
+                    </button>
+                  </div>
+                  {testSmsStatus && (
+                    <p className={`text-[11px] ${testSmsStatus.ok ? 'text-emerald-300' : 'text-red-300'}`}>
+                      {testSmsStatus.text}
+                    </p>
+                  )}
+                </div>
               </Panel>
 
               <Panel
@@ -538,6 +625,16 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       className={inputClass}
                     />
                   </Field>
+                  <Field label="SMTP parola / uygulama şifresi" hint="Sunucuda SMTP_PASSWORD ortam değişkeni ile de verilebilir.">
+                    <input
+                      type="password"
+                      value={settings.smtpPassword ?? ''}
+                      onChange={(e) => update('smtpPassword', e.target.value)}
+                      autoComplete="new-password"
+                      placeholder="••••••••••••"
+                      className={inputClass}
+                    />
+                  </Field>
                   <Field label="Gönderici görünen adı">
                     <input
                       type="text"
@@ -548,6 +645,44 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       className={inputClass}
                     />
                   </Field>
+                  <Field label="Bağlantı güvenliği (SSL / TLS)" hint="Port 465 için açık, 587 STARTTLS için kapalı bırakın.">
+                    <div className="pt-1.5">
+                      <Toggle
+                        checked={Boolean(settings.smtpSecure ?? settings.smtpPort === 465)}
+                        onChange={(checked) => update('smtpSecure', checked)}
+                        label={settings.smtpSecure ?? settings.smtpPort === 465 ? 'SSL/TLS (465)' : 'STARTTLS (587)'}
+                      />
+                    </div>
+                  </Field>
+                </div>
+
+                <div className="mt-5 border-t border-white/[0.10] pt-4 space-y-2.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#8a8f98]">
+                    SMTP Bağlantı Testi
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      type="email"
+                      value={testEmailAddress}
+                      onChange={(e) => setTestEmailAddress(e.target.value)}
+                      placeholder={settings.supportEmail || 'test@lodonsoft.com'}
+                      className={`${inputClass} flex-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleTestEmail()}
+                      disabled={isTestingEmail}
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border border-white/[0.18] bg-white/[0.06] px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/[0.12] disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>{isTestingEmail ? 'Gönderiliyor...' : 'Test E-postası Gönder'}</span>
+                    </button>
+                  </div>
+                  {testEmailStatus && (
+                    <p className={`text-[11px] ${testEmailStatus.ok ? 'text-emerald-300' : 'text-red-300'}`}>
+                      {testEmailStatus.text}
+                    </p>
+                  )}
                 </div>
               </Panel>
             </div>

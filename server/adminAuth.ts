@@ -1,10 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Router, type Request, type RequestHandler } from 'express';
+import { getClientIp } from './middleware/rateLimit';
 
 const COOKIE_NAME = 'lodonsoft_admin';
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const MAX_LOGIN_ATTEMPTS = 5;
-const LOGIN_LOCK_MS = 15 * 60 * 1000;
+const LOCK_DURATIONS_MS = [15 * 60 * 1000, 60 * 60 * 1000, 24 * 60 * 60 * 1000];
+const GLOBAL_FAIL_WINDOW_MS = 15 * 60 * 1000;
+const GLOBAL_MAX_FAILS = 25;
+const FAILED_LOGIN_DELAY_MS = 350;
 const DEFAULT_ADMIN_HOST = 'admin.www.lodonsoft.com';
 
 type AdminConfig = {
@@ -15,10 +19,37 @@ type AdminConfig = {
 
 type LoginAttempt = {
   count: number;
+  strikes: number;
   lockedUntil: number;
+  lastAttempt: number;
 };
 
 const loginAttempts = new Map<string, LoginAttempt>();
+let globalFailedTimestamps: number[] = [];
+
+// Periodic cleanup for expired lockout records
+const lockoutCleanup = setInterval(() => {
+  const now = Date.now();
+  for (const [ip, attempt] of loginAttempts.entries()) {
+    if (attempt.lockedUntil <= now && now - attempt.lastAttempt > 24 * 60 * 60 * 1000) {
+      loginAttempts.delete(ip);
+    }
+  }
+  globalFailedTimestamps = globalFailedTimestamps.filter((ts) => now - ts < GLOBAL_FAIL_WINDOW_MS);
+}, 15 * 60 * 1000);
+lockoutCleanup.unref?.();
+
+function isAllowedAdminIp(req: Request): boolean {
+  const rawList = (process.env.ADMIN_ALLOWED_IPS || '').trim();
+  if (!rawList) return true;
+  const allowed = rawList
+    .split(',')
+    .map((ip) => ip.trim())
+    .filter(Boolean);
+  if (allowed.length === 0) return true;
+  const clientIp = getClientIp(req);
+  return allowed.includes(clientIp);
+}
 
 function getAdminConfig(): AdminConfig | null {
   const username = process.env.ADMIN_USERNAME;
@@ -85,6 +116,11 @@ function hasValidSession(req: Request, secret: string): boolean {
 }
 
 function hasSameOrigin(req: Request): boolean {
+  const secFetchSite = req.get('sec-fetch-site');
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    return false;
+  }
+
   const origin = req.get('origin');
   const host = req.get('host');
   if (!origin || !host) return false;
@@ -96,6 +132,10 @@ function hasSameOrigin(req: Request): boolean {
   }
 }
 
+export function isRequestOnAdminHost(req: Request): boolean {
+  return isAdminHost(req);
+}
+
 function setSessionCookie(res: Parameters<RequestHandler>[1], expiry: string, secret: string): void {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   res.setHeader(
@@ -105,7 +145,7 @@ function setSessionCookie(res: Parameters<RequestHandler>[1], expiry: string, se
 }
 
 export const requireAdmin: RequestHandler = (req, res, next) => {
-  if (!isAdminHost(req)) {
+  if (!isAdminHost(req) || !isAllowedAdminIp(req)) {
     res.status(404).json({ error: 'Not found' });
     return;
   }
@@ -145,7 +185,7 @@ export const adminAuthRouter = Router();
 adminAuthRouter.get('/session', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
-  if (!isAdminHost(req)) {
+  if (!isAdminHost(req) || !isAllowedAdminIp(req)) {
     res.status(404).json({ error: 'Not found' });
     return;
   }
@@ -166,10 +206,10 @@ adminAuthRouter.get('/session', (req, res) => {
   res.json({ authenticated: true });
 });
 
-adminAuthRouter.post('/login', (req, res) => {
+adminAuthRouter.post('/login', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
-  if (!isAdminHost(req)) {
+  if (!isAdminHost(req) || !isAllowedAdminIp(req)) {
     res.status(404).json({ error: 'Not found' });
     return;
   }
@@ -187,12 +227,25 @@ adminAuthRouter.post('/login', (req, res) => {
     return;
   }
 
-  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const ip = getClientIp(req);
   const attempt = loginAttempts.get(ip);
   const now = Date.now();
 
+  globalFailedTimestamps = globalFailedTimestamps.filter((ts) => now - ts < GLOBAL_FAIL_WINDOW_MS);
+  if (globalFailedTimestamps.length >= GLOBAL_MAX_FAILS) {
+    console.warn(`[AdminSecurity] Global login throttle triggered from IP ${ip}`);
+    res.status(429).json({
+      error: 'Çok fazla başarısız giriş denemesi tespit edildi. Lütfen 15 dakika sonra tekrar deneyin.',
+    });
+    return;
+  }
+
   if (attempt?.lockedUntil && attempt.lockedUntil > now) {
-    res.status(429).json({ error: 'Too many login attempts. Try again later.' });
+    const remainingMinutes = Math.max(1, Math.ceil((attempt.lockedUntil - now) / 60_000));
+    res.setHeader('Retry-After', String(Math.ceil((attempt.lockedUntil - now) / 1000)));
+    res.status(429).json({
+      error: `Çok fazla hatalı deneme nedeniyle giriş geçici olarak kilitlendi. ${remainingMinutes} dakika sonra tekrar deneyin.`,
+    });
     return;
   }
 
@@ -201,16 +254,36 @@ adminAuthRouter.post('/login', (req, res) => {
 
   if (!safeEqual(username, config.username) || !safeEqual(password, config.password)) {
     const previousCount = attempt?.lockedUntil && attempt.lockedUntil <= now ? 0 : (attempt?.count ?? 0);
+    const previousStrikes = attempt?.strikes ?? 0;
     const count = previousCount + 1;
+    const isLockingNow = count >= MAX_LOGIN_ATTEMPTS;
+    const nextStrikes = isLockingNow ? previousStrikes + 1 : previousStrikes;
+    const lockDuration =
+      LOCK_DURATIONS_MS[Math.min(nextStrikes - 1, LOCK_DURATIONS_MS.length - 1)] ??
+      LOCK_DURATIONS_MS[0];
+
     loginAttempts.set(ip, {
-      count: count >= MAX_LOGIN_ATTEMPTS ? 0 : count,
-      lockedUntil: count >= MAX_LOGIN_ATTEMPTS ? now + LOGIN_LOCK_MS : 0,
+      count: isLockingNow ? 0 : count,
+      strikes: nextStrikes,
+      lockedUntil: isLockingNow ? now + lockDuration : 0,
+      lastAttempt: now,
     });
+    globalFailedTimestamps.push(now);
+
+    console.warn(
+      `[AdminSecurity] Failed login from IP=${ip} attempt=${count}/${MAX_LOGIN_ATTEMPTS}` +
+        (isLockingNow ? ` LOCKED for ${Math.round(lockDuration / 60_000)}m (strike ${nextStrikes})` : '')
+    );
+
+    // Artificial delay slows down automated brute-force / password spraying
+    await new Promise((resolve) => setTimeout(resolve, FAILED_LOGIN_DELAY_MS));
+
     res.status(401).json({ error: 'Kullanıcı adı veya parola hatalı.' });
     return;
   }
 
   loginAttempts.delete(ip);
+  console.info(`[AdminSecurity] Successful admin login from IP=${ip}`);
   const expiry = String(Math.floor(now / 1000) + SESSION_TTL_SECONDS);
   setSessionCookie(res, expiry, config.secret);
   res.json({ authenticated: true });

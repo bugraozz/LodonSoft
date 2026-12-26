@@ -28,3 +28,19 @@ export function getAdminHref(): string {
 
   return import.meta.env.DEV && isLocalHost ? '/admin' : `https://${ADMIN_HOST}`;
 }
+
+export function getPublicSiteHref(): string {
+  const configuredPublic = (import.meta.env.VITE_PUBLIC_SITE_URL || '').trim();
+  if (configuredPublic) {
+    return configuredPublic;
+  }
+
+  const hostname = window.location.hostname.toLowerCase();
+  const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+  if (isLocalHost) {
+    return '/';
+  }
+
+  const rootDomain = hostname.replace(/^admin\.(www\.)?/, '');
+  return `https://${rootDomain || 'lodonsoft.com'}`;
+}

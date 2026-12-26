@@ -333,6 +333,8 @@ export interface SystemSettings {
   smtpHost: string;
   smtpPort: number;
   smtpUser: string;
+  smtpPassword?: string;
+  smtpSecure?: boolean;
   smtpSenderName: string;
   emailAppointmentSubject: string;
   emailAppointmentTemplate: string;

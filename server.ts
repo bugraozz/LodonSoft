@@ -15,7 +15,18 @@ import { invoicesRouter } from './server/routes/invoices';
 import { settingsRouter } from './server/routes/settings';
 import { testimonialsRouter } from './server/routes/testimonials';
 import { initPostgresTables, isPostgresConfigured } from './server/db/postgres';
-import { adminAuthRouter, protectAdminMethods, requireAdmin } from './server/adminAuth';
+import {
+  adminAuthRouter,
+  isRequestOnAdminHost,
+  protectAdminMethods,
+  requireAdmin,
+} from './server/adminAuth';
+import {
+  appointmentSubmissionLimiter,
+  generalApiLimiter,
+  quoteSubmissionLimiter,
+  testimonialSubmissionLimiter,
+} from './server/middleware/rateLimit';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,9 +46,26 @@ async function startServer() {
 
   // Trust first reverse proxy (e.g., Nginx on VDS) for accurate req.ip and req.hostname
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  // Security headers across all responses
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (process.env.NODE_ENV === 'production') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    if (req.path.startsWith('/api') || isRequestOnAdminHost(req)) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+    next();
+  });
 
   // Middleware
   app.use(express.json({ limit: '5mb' }));
+  app.use('/api', generalApiLimiter);
 
   // ----------------------------------------------------
   // MODULAR REST API ROUTES
@@ -55,8 +83,30 @@ async function startServer() {
   app.use('/api/projects', requireAdmin, projectsRouter);
   app.use('/api/portfolio', protectAdminMethods('POST', 'PUT', 'DELETE'), portfolioRouter);
   app.use('/api/services', protectAdminMethods('POST', 'PUT', 'DELETE'), servicesRouter);
-  app.use('/api/appointments', protectAdminMethods('GET', 'PATCH', 'DELETE'), appointmentsRouter);
-  app.use('/api/quotes', protectAdminMethods('GET', 'PATCH', 'DELETE'), quotesRouter);
+  app.use(
+    '/api/appointments',
+    (req, res, next) => {
+      if (req.method === 'POST') {
+        appointmentSubmissionLimiter(req, res, next);
+        return;
+      }
+      next();
+    },
+    protectAdminMethods('GET', 'PATCH', 'DELETE'),
+    appointmentsRouter
+  );
+  app.use(
+    '/api/quotes',
+    (req, res, next) => {
+      if (req.method === 'POST') {
+        quoteSubmissionLimiter(req, res, next);
+        return;
+      }
+      next();
+    },
+    protectAdminMethods('GET', 'PATCH', 'DELETE'),
+    quotesRouter
+  );
   app.use('/api/invoices', requireAdmin, invoicesRouter);
   app.use(
     '/api/settings',
@@ -73,7 +123,7 @@ async function startServer() {
     '/api/testimonials',
     (req, res, next) => {
       if (req.method === 'POST' && req.path !== '/sync-google') {
-        next();
+        testimonialSubmissionLimiter(req, res, next);
         return;
       }
       protectAdminMethods('POST', 'PATCH', 'DELETE')(req, res, next);
