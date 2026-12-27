@@ -138,13 +138,13 @@ export const ServicesSection: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className="relative overflow-hidden bg-[#0d1025]/85 backdrop-blur-2xl border border-white/[0.16] rounded-none max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)]"
             >
-              {/* Subtle #ef223a ambient corner glow */}
+              {/* Subtle #0998D6 ambient corner glow */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-55"
                 style={{
                   backgroundImage:
-                    'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.38), rgba(239, 34, 58, 0))',
+                    'radial-gradient(closest-side at 50% 50%, rgba(9, 152, 214, 0.38), rgba(9, 152, 214, 0))',
                 }}
               />
 
@@ -158,7 +158,7 @@ export const ServicesSection: React.FC = () => {
 
               <div className="relative">
                 <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#c4cad4] border border-white/[0.14] bg-white/[0.05] px-2.5 py-1 mb-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ef223a] shadow-[0_0_10px_rgba(239,34,58,0.85)]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0998D6] shadow-[0_0_10px_rgba(9,152,214,0.85)]" />
                   <span>FIG 0.{Number(selectedService.number) || 1}</span>
                 </div>
 
@@ -181,7 +181,7 @@ export const ServicesSection: React.FC = () => {
                         key={idx}
                         className="flex items-start gap-2.5 text-xs sm:text-sm text-[#f7f8f8] bg-white/[0.04] p-3 rounded-none border border-white/[0.12]"
                       >
-                        <Check className="w-4 h-4 text-[#ef223a] shrink-0 mt-0.5" />
+                        <Check className="w-4 h-4 text-[#0998D6] shrink-0 mt-0.5" />
                         <span>{d}</span>
                       </div>
                     ))}

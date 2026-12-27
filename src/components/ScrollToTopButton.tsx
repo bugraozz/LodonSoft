@@ -42,12 +42,12 @@ export const ScrollToTopButton: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 14, scale: 0.94 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="no-print group fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex h-11 w-11 sm:h-12 sm:w-12 cursor-pointer items-center justify-center overflow-hidden rounded-none border border-white/[0.16] bg-[#0d1025]/70 text-white backdrop-blur-xl shadow-[0_16px_40px_-10px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.16)] transition-colors hover:border-[#ef223a]/70 hover:bg-white/[0.10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ef223a]"
+          className="no-print group fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 flex h-11 w-11 sm:h-12 sm:w-12 cursor-pointer items-center justify-center overflow-hidden rounded-none border border-white/[0.16] bg-[#0d1025]/70 text-white backdrop-blur-xl shadow-[0_16px_40px_-10px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.16)] transition-colors hover:border-[#0998D6]/70 hover:bg-white/[0.10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0998D6]"
         >
           <ArrowUp className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:-translate-y-0.5" />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#ef223a]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#0998D6]"
             style={{ transform: `scaleX(${scrollProgress})` }}
           />
         </motion.button>

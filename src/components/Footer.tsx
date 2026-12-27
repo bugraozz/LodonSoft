@@ -10,20 +10,20 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="relative mt-auto bg-[#0d1025] text-[#c4cad4] overflow-hidden selection:bg-white/20 selection:text-white">
-      {/* Clean #ef223a horizon glow concentrated strictly along the bottom edge */}
+      {/* Clean #0998D6 horizon glow concentrated strictly along the bottom edge */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="absolute left-1/2 -translate-x-1/2 bottom-[-150px] sm:bottom-[-220px] h-[300px] sm:h-[360px] w-[170%] sm:w-[125%] max-w-[1600px] rounded-full opacity-90"
           style={{
             backgroundImage:
-              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.78), rgba(239, 34, 58, 0.28) 55%, rgba(239, 34, 58, 0) 100%)',
+              'radial-gradient(closest-side at 50% 50%, rgba(9, 152, 214, 0.78), rgba(9, 152, 214, 0.28) 55%, rgba(9, 152, 214, 0) 100%)',
           }}
         />
         <div
           className="absolute left-1/2 -translate-x-1/2 bottom-[-90px] sm:bottom-[-150px] h-[190px] sm:h-[220px] w-[115%] sm:w-[70%] max-w-[960px] rounded-full opacity-80"
           style={{
             backgroundImage:
-              'radial-gradient(closest-side at 50% 50%, rgba(239, 34, 58, 0.72), rgba(239, 34, 58, 0) 100%)',
+              'radial-gradient(closest-side at 50% 50%, rgba(9, 152, 214, 0.72), rgba(9, 152, 214, 0) 100%)',
           }}
         />
         {/* Keep upper portion 100% #0d1025 for a seamless transition from #booking */}
